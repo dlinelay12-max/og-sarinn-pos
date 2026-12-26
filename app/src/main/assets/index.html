@@ -1,0 +1,2820 @@
+<!doctype html>
+<html lang="my">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#0b1b36">
+<title>OG စာရင်း Offline + Online Sync</title>
+<style>
+:root{
+  --navy:#0b1b36;
+  --navy-2:#142c54;
+  --blue:#1e5da8;
+  --blue-soft:#eef4fc;
+  --gold:#d4af37;
+  --gold-light:#f5e6b3;
+  --bg:#f4f6fa;
+  --surface:#ffffff;
+  --ink:#0f172a;
+  --muted:#64748b;
+  --line:#e2e8f0;
+  --green:#0d9458;
+  --green-bg:#ecfdf5;
+  --red:#c83232;
+  --red-bg:#fef2f2;
+  --c-name:#144d8f;
+  --c-sales:#ffffff;
+  --c-sales-bg:#1e293b;
+  --c-comp:#c83232;
+  --c-profit:#0d9458;
+  --c-loss:#c83232;
+  --shadow-sm:0 2px 8px rgba(11,27,54,0.05);
+  --shadow-md:0 8px 24px rgba(11,27,54,0.08);
+  --shadow-gold:0 4px 14px rgba(212,175,55,0.28);
+  --radius:18px;
+}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+body{
+  margin:0;
+  background:radial-gradient(circle at top right,#e8eef8 0%,var(--bg) 42%,#f7f8fb 100%);
+  color:var(--ink);
+  font-family:"Noto Sans Myanmar","Myanmar Text",system-ui,-apple-system,sans-serif;
+  font-size:15px;
+  line-height:1.5;
+}
+button,input,select{font:inherit}
+button{cursor:pointer;transition:transform .12s ease,box-shadow .18s ease,background .18s ease,opacity .15s ease}
+button:active{transform:scale(0.97)}
+
+/* Premium Header */
+header{
+  position:sticky;top:0;z-index:20;
+  background:linear-gradient(135deg,#08152b 0%,#0f274c 55%,#183c72 100%);
+  color:#fff;
+  padding:14px 15px 12px;
+  box-shadow:0 8px 26px rgba(8,21,43,0.24);
+  border-bottom:1px solid rgba(212,175,55,0.35);
+}
+.head{display:flex;justify-content:space-between;align-items:center;gap:10px}
+.brand-wrap{display:flex;flex-direction:column}
+.brand{
+  font-size:23px;font-weight:900;letter-spacing:0.3px;
+  background:linear-gradient(90deg,#ffffff 0%,#f7e7b4 100%);
+  -webkit-background-clip:text;-webkit-text-fill-color:transparent;
+  background-clip:text;
+}
+.tag{font-size:11.5px;color:#cbd8ea;margin-top:2px;letter-spacing:0.15px}
+.sync-live{font-size:11.5px;color:#86efac;font-weight:750;margin-top:1px}
+.sync-live.syncing{color:#fde047}
+.sync-live.offline{color:#fca5a5}
+.head-actions{display:flex;align-items:center;gap:6px}
+.role{
+  border:1px solid rgba(212,175,55,0.45);
+  border-radius:12px;
+  padding:9px 11px;
+  background:rgba(255,255,255,0.12);
+  backdrop-filter:blur(8px);
+  color:#fff;
+  font-weight:750;
+  font-size:13px;
+  max-width:148px;
+  outline:none;
+}
+.role option{color:var(--navy);background:#fff}
+
+/* Premium Pill Navigation */
+nav{
+  display:flex;gap:8px;overflow:auto;
+  padding:12px 2px 3px;
+  scrollbar-width:none;
+}
+nav::-webkit-scrollbar{display:none}
+nav button{
+  white-space:nowrap;
+  border:1px solid rgba(255,255,255,0.16);
+  background:rgba(255,255,255,0.1);
+  color:#eef4fc;
+  border-radius:999px;
+  padding:8px 14px;
+  font-weight:700;
+  font-size:13px;
+  backdrop-filter:blur(6px);
+}
+nav button.active{
+  background:linear-gradient(135deg,#e3c35c 0%,#c79c26 100%);
+  border-color:#f5e6b3;
+  color:#0b1b36;
+  font-weight:850;
+  box-shadow:var(--shadow-gold);
+}
+
+/* Main Content */
+main{max-width:840px;margin:auto;padding:16px 14px 102px}
+.title{font-size:23px;font-weight:900;color:var(--navy);margin:6px 0 4px;letter-spacing:-0.2px}
+.hint{font-size:13px;color:var(--muted);line-height:1.65;margin-bottom:14px}
+
+/* Cards & Panels */
+.panel{
+  background:var(--surface);
+  border:1px solid rgba(226,232,240,0.9);
+  border-radius:var(--radius);
+  padding:16px;
+  margin:14px 0;
+  box-shadow:var(--shadow-md);
+}
+.panel h3{
+  margin:0 0 13px;
+  font-size:17px;
+  font-weight:850;
+  color:var(--navy);
+  display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:6px;
+  padding-bottom:10px;
+  border-bottom:1px solid #eef2f6;
+}
+
+/* Inputs */
+.field{display:flex;flex-direction:column;gap:6px;margin:10px 0}
+.field label{font-weight:750;color:#475569;font-size:12.5px;letter-spacing:0.1px}
+.field input,.field select{
+  width:100%;
+  border:1.5px solid #d5dde7;
+  border-radius:12px;
+  padding:11px 13px;
+  min-height:47px;
+  background:#f8fafc;
+  color:var(--ink);
+  outline:none;
+  transition:border-color .15s ease,box-shadow .15s ease,background .15s ease;
+}
+.field input:focus,.field select:focus{
+  background:#fff;
+  border-color:var(--blue);
+  box-shadow:0 0 0 3px rgba(30,93,168,0.14);
+}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+
+/* Checkbox Row */
+.check-row{
+  display:flex;align-items:center;gap:10px;
+  padding:12px 13px;
+  border:1px solid #dbe4ef;
+  border-radius:12px;
+  background:#f8fafc;
+  margin:10px 0;
+  font-weight:800;
+  color:var(--navy);
+  cursor:pointer;
+}
+.check-row input[type="checkbox"]{
+  width:20px;height:20px;accent-color:var(--blue);cursor:pointer;flex:0 0 auto;
+}
+
+/* Buttons */
+.btn{
+  border:0;
+  border-radius:13px;
+  background:linear-gradient(135deg,#1e5da8 0%,#123f7a 100%);
+  color:#fff;
+  padding:12px 15px;
+  min-height:47px;
+  font-weight:800;
+  box-shadow:0 4px 12px rgba(20,63,122,0.22);
+}
+.btn.alt{
+  background:#f1f5f9;
+  color:var(--navy);
+  border:1px solid #d8e1ec;
+  box-shadow:none;
+}
+.btn.green{
+  background:linear-gradient(135deg,#10b96e 0%,#0b7d4a 100%);
+  color:#fff;
+  box-shadow:0 4px 12px rgba(13,148,88,0.24);
+}
+.btn.gold{
+  background:linear-gradient(135deg,#e3c35c 0%,#c79c26 100%);
+  color:#0b1b36;
+  box-shadow:var(--shadow-gold);
+}
+.btn.red{
+  background:linear-gradient(135deg,#dc4545 0%,#ad2626 100%);
+  color:#fff;
+  box-shadow:0 4px 12px rgba(200,50,50,0.22);
+}
+.btn.full{width:100%}
+.btnrow{display:flex;gap:8px;flex-wrap:wrap}
+.btnrow>*{flex:1}
+
+/* Home Menu Grid */
+.menu-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.menu-btn{
+  border:1px solid #e2e8f0;
+  border-radius:14px;
+  background:linear-gradient(180deg,#ffffff 0%,#f6f9fd 100%);
+  color:var(--navy);
+  padding:14px 12px;
+  min-height:58px;
+  font-weight:850;
+  font-size:14.5px;
+  box-shadow:var(--shadow-sm);
+  display:flex;align-items:center;justify-content:center;text-align:center;
+}
+.menu-btn.accent{
+  background:linear-gradient(135deg,#0f274c 0%,#1a4580 100%);
+  border-color:#0f274c;
+  color:#fff;
+}
+.menu-btn.gold-card{
+  background:linear-gradient(135deg,#fff9e6 0%,#f8eac1 100%);
+  border-color:#e5c972;
+  color:#5c4308;
+}
+
+/* Day Selector Bar */
+.day-wrap{
+  background:var(--surface);
+  border:1px solid var(--line);
+  border-radius:16px;
+  padding:12px 13px;
+  margin:12px 0;
+  box-shadow:var(--shadow-sm);
+}
+.day-meta{
+  display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;
+  gap:8px;margin-top:9px;padding-top:9px;border-top:1px dashed #e2e8f0;
+  font-size:12px;color:var(--muted);
+}
+
+/* Tables */
+table{width:100%;border-collapse:separate;border-spacing:0;font-size:14px}
+td,th{padding:10px 6px;border-bottom:1px solid #edf2f7;text-align:left}
+th{
+  font-size:11.5px;color:var(--muted);font-weight:800;
+  text-transform:uppercase;letter-spacing:0.3px;
+  background:#f8fafc;
+}
+th:first-child{border-radius:8px 0 0 8px}
+th:last-child{border-radius:0 8px 8px 0}
+td.r,th.r{text-align:right;font-variant-numeric:tabular-nums}
+tr:last-child td{border-bottom:0}
+
+/* Summary Lines & Steps */
+.line{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:10px 2px;border-bottom:1px dashed #e2e8f0}
+.line strong{font-variant-numeric:tabular-nums}
+.total{
+  border-top:2px solid var(--navy);
+  border-bottom:0;
+  font-weight:900;font-size:17px;
+  margin-top:6px;padding-top:13px;
+}
+.good,.txt-profit{color:var(--c-profit) !important;font-weight:850}
+.bad,.txt-loss{color:var(--c-loss) !important;font-weight:850}
+.txt-name{color:var(--c-name) !important;font-weight:850}
+.txt-sales{
+  display:inline-block;
+  background:var(--c-sales-bg);
+  color:var(--c-sales) !important;
+  padding:2px 8px;border-radius:7px;
+  font-weight:750;font-variant-numeric:tabular-nums;
+  font-size:13px;
+}
+.txt-comp{color:var(--c-comp) !important;font-weight:800}
+
+.step{display:flex;gap:11px;align-items:flex-start;padding:11px 2px;border-bottom:1px dashed #e2e8f0}
+.step:last-child{border-bottom:0}
+.stepno{
+  flex:0 0 26px;height:26px;border-radius:50%;
+  background:linear-gradient(135deg,#0f274c,#1e5da8);
+  color:#fff;font-weight:850;font-size:13px;
+  display:flex;align-items:center;justify-content:center;
+}
+.stepbody{flex:1}
+.stepbody small{display:block;color:var(--muted);font-size:12px;margin-top:2px}
+.stepval{font-weight:850;text-align:right;font-variant-numeric:tabular-nums}
+
+/* Person Cards & Receipt Style Breakdown (PT Example Format) */
+.p-card{
+  background:#ffffff;
+  border:1px solid #dbe4ef;
+  border-radius:16px;
+  padding:15px;
+  margin:14px 0;
+  box-shadow:var(--shadow-sm);
+}
+.p-card-head{
+  display:flex;align-items:center;justify-content:space-between;gap:8px;
+  padding-bottom:10px;margin-bottom:8px;border-bottom:1px solid #eef2f6;
+}
+.receipt-box{
+  margin:10px 0;
+  padding:12px 13px;
+  background:#f8fafc;
+  border:1px solid #dbe4ef;
+  border-radius:12px;
+  font-variant-numeric:tabular-nums;
+}
+.receipt-tbl{
+  width:100%;
+  border-collapse:collapse;
+  font-size:14px;
+}
+.receipt-tbl td{
+  border:0;
+  padding:3px 4px;
+  vertical-align:middle;
+}
+.receipt-tbl .rc-lbl{
+  font-weight:800;
+  color:var(--navy);
+  width:38%;
+  white-space:nowrap;
+}
+.receipt-tbl .rc-sales{
+  text-align:right;
+  font-weight:750;
+  width:34%;
+  padding-right:10px;
+}
+.receipt-tbl .rc-comp{
+  text-align:right;
+  font-weight:750;
+  width:28%;
+  color:var(--c-comp);
+}
+.receipt-tbl .rc-line td{
+  padding:2px 4px;
+}
+.receipt-tbl .rc-line .bar{
+  border-bottom:2.5px double #475569;
+  height:4px;
+}
+.receipt-tbl .rc-full-line td{
+  padding:5px 4px 4px;
+}
+.receipt-tbl .rc-full-line .bar{
+  border-bottom:2.5px double #0f172a;
+  height:4px;
+}
+.receipt-tbl .rc-res td{
+  padding-top:6px;
+  font-size:15.5px;
+  font-weight:900;
+}
+.receipt-sub-title{
+  font-size:12px;
+  font-weight:800;
+  color:var(--muted);
+  margin-bottom:4px;
+  letter-spacing:0.2px;
+}
+.choice-btn{
+  min-height:46px;
+  border-radius:12px;
+  font-weight:850;
+  font-size:15px;
+}
+
+/* Badges & Notices */
+.notice{
+  background:linear-gradient(135deg,#eef5ff 0%,#f7faff 100%);
+  border:1px solid #d4e3f7;
+  border-left:4px solid var(--blue);
+  border-radius:12px;
+  padding:12px 13px;
+  line-height:1.65;
+  font-size:13px;
+  color:#1e3a5f;
+}
+.pill{
+  display:inline-block;
+  padding:3px 10px;
+  border-radius:999px;
+  font-size:11.5px;
+  font-weight:800;
+  background:#e8f0fb;
+  color:var(--navy);
+  border:1px solid #cfe0f5;
+}
+.pill.enabled{
+  background:var(--green-bg);
+  color:var(--green);
+  border-color:#a7f3d0;
+}
+.pill.disabled{
+  background:#f1f5f9;
+  color:var(--muted);
+  border-color:#cbd5e1;
+}
+.status-badge{
+  display:inline-flex;align-items:center;justify-content:center;
+  width:34px;height:30px;border-radius:8px;
+  background:var(--blue);color:#fff;font-weight:900;font-size:15px;
+  margin-bottom:6px;
+}
+
+/* Compare Hero Box */
+.compare-box{
+  margin-top:14px;
+  padding:16px;
+  border-radius:16px;
+  text-align:center;
+  background:linear-gradient(135deg,#0b1b36 0%,#163563 100%);
+  color:#fff;
+  box-shadow:0 8px 20px rgba(11,27,54,0.18);
+  border:1px solid rgba(212,175,55,0.4);
+}
+.compare-box .lbl{font-weight:750;color:#cbd8ea;font-size:12.5px}
+.compare-box .val{font-size:28px;font-weight:900;margin:4px 0;font-variant-numeric:tabular-nums}
+.compare-box .st{font-size:17px;font-weight:900;color:var(--gold-light)}
+.compare-box .sub{font-size:12px;color:#b8c7dc;margin-top:4px}
+
+/* Bottom Floating Navigation */
+.bottom{
+  position:fixed;bottom:0;left:0;right:0;z-index:25;
+  background:rgba(255,255,255,0.92);
+  backdrop-filter:blur(14px);
+  border-top:1px solid rgba(203,213,225,0.8);
+  padding:9px 10px calc(9px + env(safe-area-inset-bottom));
+  display:grid;grid-template-columns:repeat(4,1fr);gap:8px;
+  box-shadow:0 -4px 18px rgba(11,27,54,0.08);
+}
+.bottom button{
+  border:1px solid #e2e8f0;
+  border-radius:12px;
+  background:#f1f5f9;
+  color:var(--navy);
+  min-height:46px;
+  font-weight:800;
+  font-size:13px;
+  padding:7px 4px;
+}
+.bottom button.active{
+  background:linear-gradient(135deg,#0b1b36 0%,#1a3f75 100%);
+  border-color:var(--gold);
+  color:#f5e6b3;
+  box-shadow:0 4px 12px rgba(11,27,54,0.2);
+}
+
+.empty{text-align:center;color:#94a3b8;padding:24px;font-weight:600}
+.muted{color:var(--muted);font-size:12px}
+
+@media(max-width:390px){
+  .brand{font-size:20px}
+  .panel{padding:13px}
+  .grid,.menu-grid{gap:8px}
+  nav button{padding:8px 12px;font-size:12.5px}
+  .receipt-tbl{font-size:13px}
+}
+
+.auth-shell{max-width:520px;margin:26px auto;padding:18px}
+.auth-card{background:#fff;border:1px solid var(--line);border-radius:20px;padding:20px;box-shadow:0 12px 32px rgba(15,35,65,.10)}
+.auth-card .field{margin:13px 0}.auth-card input{width:100%;box-sizing:border-box}
+.auth-note{background:#eff6ff;border-left:4px solid #2563eb;padding:11px;border-radius:10px;font-size:13px;line-height:1.6;color:#1e3a5f}
+.auth-top{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-bottom:14px}
+.auth-top strong{font-size:18px;color:var(--navy)}.auth-error{color:#b91c1c;font-weight:700;font-size:13px;min-height:18px}
+
+
+/* ===== Premium Tablet Ledger UI — Design 2 ===== */
+header{position:sticky;top:0;z-index:40;padding:12px 22px;margin-left:260px;min-height:78px;background:linear-gradient(110deg,#091a35 0%,#123365 72%,#1d477b 100%);border-bottom:1px solid rgba(212,175,55,.65)}
+.head{min-height:52px;gap:12px}
+.brand{font-size:25px;letter-spacing:.2px}
+.tag{font-size:11px;color:#d7e2f1}
+.sync-live{font-size:11px}
+.head-actions{gap:10px}
+.menu-toggle{display:inline-flex;align-items:center;justify-content:center;flex:0 0 auto;border:1px solid rgba(224,190,87,.75);background:rgba(255,255,255,.08);color:#f7e6ad;border-radius:12px;width:46px;height:44px;font-size:22px;font-weight:800}
+#nav{position:fixed;z-index:80;left:0;top:0;bottom:0;width:260px;display:flex;flex-direction:column;align-items:stretch;gap:4px;overflow-y:auto;overflow-x:hidden;padding:18px 13px 26px;background:linear-gradient(180deg,#07162d 0%,#0b2346 56%,#07172f 100%);border-right:1px solid rgba(212,175,55,.55);box-shadow:8px 0 28px rgba(5,15,32,.2);scrollbar-width:thin;transition:transform .22s ease}
+#nav:before{content:'OG စာရင်း';display:block;color:#f4d77e;font-size:25px;font-weight:950;text-align:center;padding:10px 6px 17px;margin-bottom:7px;border-bottom:1px solid rgba(212,175,55,.3);letter-spacing:.4px}
+#nav button{position:relative;z-index:1;pointer-events:auto;touch-action:manipulation;width:100%;text-align:left;white-space:normal;flex:0 0 auto;display:flex;align-items:center;min-height:47px;padding:10px 14px;border-radius:10px;border:1px solid transparent;background:transparent;color:#e5edf8;font-size:14px;font-weight:750;backdrop-filter:none}
+#nav button:hover{background:rgba(255,255,255,.09);border-color:rgba(255,255,255,.12)}
+#nav button.active{color:#10203a;background:linear-gradient(110deg,#f7e39a 0%,#d7b34c 100%);border-color:#fff0bd;box-shadow:0 5px 15px rgba(212,175,55,.22)}
+main#app{max-width:none;margin:0 0 0 260px;padding:25px 28px 54px;min-height:calc(100vh - 78px);transition:margin-left .22s ease}
+main#app>.title{font-size:27px;margin:4px 0 5px}
+main#app>.hint{font-size:14px;margin-bottom:18px}
+.panel{border-radius:17px;border:1px solid #dce4ef;box-shadow:0 5px 18px rgba(13,35,68,.055);padding:20px;margin-bottom:18px}
+.panel h3{font-size:19px;color:#10294d;margin:0 0 14px}
+.field input,.field select{min-height:48px;border-radius:11px;border:1px solid #cbd5e1;background:#fff;padding:11px 14px}
+.btn{border-radius:11px;font-weight:850;min-height:46px}
+.btn.full{background:linear-gradient(110deg,#0d3970,#1761a8);border:1px solid #d4af37;box-shadow:0 4px 12px rgba(13,57,112,.18)}
+table{border-collapse:separate;border-spacing:0;width:100%;overflow:hidden;border-radius:12px}
+thead th,table th{background:#e8eff9;color:#10294d;font-weight:850}
+table td,table th{padding:11px 10px;border-bottom:1px solid #dce4ef}
+.menu-backdrop{display:none}
+.bottom{display:none!important}
+@media(min-width:620px){body.sidebar-collapsed #nav{transform:translateX(-105%)}body.sidebar-collapsed header,body.sidebar-collapsed main#app{margin-left:0}body.sidebar-collapsed header{padding-left:24px}}
+@media(max-width:619px){
+ header{margin-left:0;padding:10px 12px;z-index:70;min-height:68px}
+ .head{gap:7px;align-items:center}.brand-wrap{min-width:0;flex:1}.brand{font-size:20px}.tag{display:none}.sync-live{font-size:10px;max-width:155px;overflow-wrap:anywhere}.head-actions{gap:5px;flex:0 0 auto}
+ .role{font-size:11px;padding:6px 7px;max-width:none;white-space:nowrap;min-height:36px}
+ #logoutBtn{font-size:11px!important;padding:7px 8px!important;white-space:nowrap}
+ .menu-toggle{width:42px;height:40px;font-size:20px}
+ #nav{position:fixed;top:0;bottom:0;left:0;width:min(84vw,310px);padding:18px 13px 26px;transform:translateX(-105%);transition:transform .22s ease;z-index:120;box-shadow:12px 0 32px rgba(0,0,0,.32)}
+ body.sidebar-open #nav{transform:translateX(0);visibility:visible;pointer-events:auto}
+ .menu-backdrop{display:block;position:fixed;inset:0;background:rgba(3,12,28,.52);z-index:110;opacity:0;pointer-events:none;transition:opacity .2s ease}
+ body.sidebar-open .menu-backdrop{opacity:1;pointer-events:auto}
+ main#app{margin:0;padding:17px 12px 30px;min-height:calc(100vh - 68px)}
+ main#app>.title{font-size:23px}.panel{padding:15px;margin-bottom:14px}.panel h3{font-size:17px}
+ table td,table th{padding:9px 7px;font-size:13px}
+}
+
+
+/* ===== OG PREMIUM LEDGER — DESIGN 2 FINAL OVERRIDES ===== */
+:root{--navy:#071a35;--navy-2:#10345f;--blue:#1764ad;--gold:#d8b34f;--gold-light:#f8e9b5;--bg:#f2f5fa;--line:#d7e0ec;--radius:15px}
+body{background:#f1f4f9;color:#10213b}
+header{background:linear-gradient(105deg,#07172f 0%,#0c2b52 58%,#17477a 100%);box-shadow:0 5px 18px #07172f30}
+.head{max-width:none}
+.menu-toggle{cursor:pointer;touch-action:manipulation;position:relative;z-index:130}
+#nav{overscroll-behavior:contain;-webkit-overflow-scrolling:touch}
+#nav button{position:relative;z-index:1;cursor:pointer;pointer-events:auto;touch-action:manipulation;min-height:48px}
+#nav button:active{transform:scale(.985)}
+main#app{max-width:none;width:auto}
+main#app>.title{color:#0a2445;font-size:clamp(22px,2.1vw,29px);font-weight:900}
+.panel{background:#fff;border:1px solid #dce4ef;border-radius:16px;box-shadow:0 4px 16px rgba(12,37,70,.065)}
+.panel h3{color:#0a2b52}
+.field label{color:#30445f;font-size:13px}
+.field input,.field select{background:#fff;border:1.5px solid #cbd6e4;border-radius:11px;min-height:49px}
+.field input::placeholder{color:#9aa8b9;opacity:1}
+.btn{border-radius:11px;box-shadow:0 2px 7px rgba(12,48,88,.10)}
+.btn.gold,.btn.full{background:linear-gradient(110deg,#0c3565,#1763a7);color:#fff;border:1px solid #d8b34f}
+.btn.alt{background:#fff;color:#12365f;border:1px solid #c9d7e8}
+table{background:#fff;border:1px solid #d5dfeb;border-radius:12px;overflow:hidden}
+thead th,table th{background:#e5edf8;color:#102b4f}
+table td,table th{border-bottom:1px solid #dbe3ed}
+tbody tr:nth-child(even){background:#f7f9fc}
+tbody tr:hover{background:#eef5ff}
+.txt-name{color:#1454a0!important;font-weight:800}
+.txt-profit{color:#078449!important;font-weight:850}
+.txt-comp,.txt-loss{color:#c62828!important;font-weight:800}
+.menu-backdrop{z-index:110}
+@media(min-width:620px){
+ #nav{transform:none;visibility:visible;pointer-events:auto}
+ header{margin-left:260px;padding:10px 24px;min-height:78px}
+ main#app{margin-left:260px;padding:24px 22px 60px;min-height:calc(100vh - 78px)}
+ body.sidebar-collapsed #nav{transform:translateX(-105%)}
+ body.sidebar-collapsed header,body.sidebar-collapsed main#app{margin-left:0}
+ #nav{z-index:100}
+ .menu-toggle{display:inline-flex}
+}
+@media(min-width:1100px){main#app{padding-left:30px;padding-right:30px}.panel{padding:22px}.grid{gap:14px}}
+@media(max-width:619px){
+ header{margin-left:0;padding:10px 12px;min-height:72px;z-index:70}
+ .head{display:flex;align-items:center;gap:7px}
+ .brand-wrap{flex:1;min-width:0}.brand{font-size:21px}.tag{display:none}
+ .sync-live{font-size:10px;line-height:1.35;max-width:145px;overflow-wrap:anywhere}
+ .head-actions{display:flex;align-items:center;gap:6px}
+ .role{font-size:11px;max-width:92px;white-space:normal;line-height:1.25;padding:6px 7px!important}
+ #logoutBtn{font-size:11px!important;padding:7px 8px!important;margin-top:0!important;min-height:38px}
+ .menu-toggle{width:42px;height:40px;flex:0 0 42px;position:relative;z-index:150;touch-action:manipulation}
+ #nav{position:fixed!important;left:0;top:0;bottom:0;width:min(82vw,310px);height:100vh;height:100dvh;transform:translateX(-105%);z-index:140;padding:16px 13px 28px;visibility:hidden;transition:transform .22s ease,visibility .22s}
+ body.sidebar-open #nav{transform:translateX(0);visibility:visible;pointer-events:auto}
+ .menu-backdrop{position:fixed;inset:0;z-index:130;display:block;opacity:0;pointer-events:none;background:rgba(2,12,27,.58)}
+ body.sidebar-open .menu-backdrop{opacity:1;pointer-events:auto}
+ main#app{margin:0!important;padding:17px 12px 32px;min-height:calc(100vh - 72px)}
+ .panel{padding:15px;margin:13px 0}
+ .grid{grid-template-columns:1fr 1fr;gap:9px}
+ table{display:block;overflow-x:auto;white-space:nowrap}
+ .bottom{display:none!important}
+}
+@media(max-width:380px){.brand{font-size:18px}.role{display:none!important}#logoutBtn{font-size:10px!important}.grid{gap:7px}}
+
+
+/* ===== DESIGN 2: PREMIUM TABLET LEDGER INTERFACE ===== */
+:root{--d2-navy:#061a35;--d2-navy2:#0c2b52;--d2-gold:#e2bd58;--d2-ink:#102344}
+body{background:#f3f5f9;color:var(--d2-ink)}
+header{margin-left:348px;min-height:80px;padding:12px 24px;background:linear-gradient(105deg,#071b38,#103968 72%,#174a7b);border-bottom:1px solid #d8b45b;box-shadow:none;z-index:40}
+.head{min-height:54px}.brand{font-size:25px}.tag{display:none}.sync-live{font-size:12px}
+.head-actions{gap:12px}.role{border:1px solid #d9b653;border-radius:22px;background:#102c50;padding:8px 16px}
+.menu-toggle{display:inline-flex;align-items:center;justify-content:center;width:42px;height:42px;border:0;background:transparent;color:#fff;font-size:25px}
+#nav{position:fixed;left:0;top:0;bottom:0;width:348px;z-index:80;display:flex;flex-direction:column;align-items:stretch;gap:3px;overflow-y:auto;padding:20px 13px 25px;background:linear-gradient(180deg,#061a35,#09264a 60%,#061a35);border-right:1px solid #caa64c;box-shadow:none}
+#nav:before{content:'♛\\A OG စာရင်း\\A';white-space:pre;display:block;text-align:center;color:#f0cb68;font-size:27px;font-weight:950;line-height:1.7;padding:6px 4px 15px;margin-bottom:7px;border-bottom:1px solid #b8943e55}
+#nav:after{content:'● Offline + Online Sync';display:block;order:1;text-align:center;color:#d9e8f8;font-size:11px;padding:0 0 10px}
+#nav button{display:flex;align-items:center;gap:10px;width:100%;min-height:43px;padding:9px 13px;text-align:left;white-space:normal;border-radius:10px;border:1px solid transparent;background:transparent;color:#eaf1fb;font-size:14px;font-weight:750;backdrop-filter:none}
+#nav button:before{content:'◆';color:#e4bd58;font-size:13px;flex:0 0 18px;text-align:center}
+#nav button.active{background:linear-gradient(100deg,#f3d77d,#d8ae3e);border-color:#ffebaa;color:#12213b;box-shadow:0 4px 12px #0003}
+#nav button.active:before{color:#18365d}
+main#app{margin:0 0 0 348px;max-width:none;padding:22px 22px 38px;min-height:calc(100vh - 80px)}
+main#app>.title{font-size:27px;color:#102344;margin:0;font-weight:900}
+main#app>.hint{font-size:13px;color:#728096;margin:6px 0 13px}
+.panel{border-radius:14px;border:1px solid #d9e1ec;box-shadow:0 3px 12px #1023440c;padding:18px}
+.panel h3{font-size:18px;color:#102344}
+.field label{color:#243955;font-size:13px}.field input,.field select{background:#fff;border:1px solid #c8d1de;border-radius:9px;min-height:43px}
+.btn{border-radius:10px}
+.menu-backdrop{display:none!important}.bottom{display:none!important}
+.d2-page-head{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-bottom:14px}
+.d2-page-head .hint{margin:5px 0 0;color:#7a8798;font-size:13px}
+.d2-day-chip{border:1px solid #d9e0ea;background:#fff;border-radius:10px;padding:9px 14px;font-weight:800;white-space:nowrap}
+.d2-kpis{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;margin:12px 0 16px}
+.d2-kpi{display:flex;align-items:center;gap:13px;min-height:90px;padding:15px;border-radius:13px;border:1px solid transparent}
+.d2-kpi small{display:block;font-size:12px;font-weight:800;color:#33445e;margin-bottom:4px}
+.d2-kpi strong{display:block;font-size:23px;font-weight:950;color:#12213b;font-variant-numeric:tabular-nums;overflow-wrap:anywhere}
+.kpi-icon{font-size:27px;font-weight:900;flex:0 0 auto}
+.kpi-blue{background:#e5efff;border-color:#d6e5fb;color:#1b5eac}.kpi-red{background:#fce9e9;border-color:#f5dada;color:#b42a2a}.kpi-red strong{color:#b42a2a}
+.kpi-green{background:#e1f3e9;border-color:#d0eada;color:#18824c}.kpi-green strong{color:#147843}
+.kpi-gold{background:#fbf1d7;border-color:#f1e1b3;color:#916a12}
+.d2-entry-panel,.d2-table-section{background:#fff;border:1px solid #d9b85f;border-radius:14px;padding:15px 18px;margin:14px 0;box-shadow:0 3px 12px #1023440a}
+.d2-entry-panel h3,.d2-table-section h3{display:flex;align-items:center;gap:10px;margin:0 0 12px;padding:0 0 10px;border-bottom:1px solid #edf0f4;color:#102344;font-size:18px}
+.d2-section-icon{display:inline-flex;align-items:center;justify-content:center;width:25px;height:25px;border-radius:6px;background:#e8eff9;color:#174d87}
+.d2-entry-form{display:grid;grid-template-columns:1.15fr 1fr 1fr auto;align-items:end;gap:12px}
+.d2-entry-form .field{margin:0}.d2-entry-form .field label{font-size:13px}
+.d2-entry-form .field input{min-height:42px}
+.d2-add-btn{min-width:175px;background:linear-gradient(105deg,#08284e,#15558e);border:1px solid #d8b451;color:#f7e4a4;min-height:44px}
+.d2-add-btn span{font-size:19px;margin-right:5px}
+.d2-table-section{border-color:#dce3ec;padding:15px 0 0;overflow:hidden}
+.d2-table-section h3{padding:0 17px 11px;margin:0 0 0}
+.d2-table-scroll{overflow-x:auto}
+.d2-ledger-table{width:100%;border-collapse:collapse;background:#fff;font-size:13px;white-space:nowrap}
+.d2-ledger-table th{background:#e5edf8;color:#152d4d;font-size:12px;text-align:center;padding:10px 9px;border:1px solid #d1dbe8}
+.d2-ledger-table td{padding:9px 9px;border:1px solid #e0e5ed;text-align:center}
+.d2-ledger-table tbody tr:nth-child(even){background:#f7f9fc}
+.d2-ledger-table td.txt-name{text-align:left;color:#1555a3!important;font-weight:900}
+.d2-ledger-table .d2-sales-cell{color:#fff;background:#263c59;font-weight:800}
+.d2-ledger-table tfoot th{background:#f8e8b5;color:#17243a;font-size:13px;border:1px solid #e7d49b;padding:11px 8px}
+.d2-icon-btn{border:0;background:#fff0f0;color:#c62828;border-radius:8px;min-width:33px;min-height:30px;font-size:18px}
+.d2-empty{text-align:center;padding:28px 12px;color:#8290a3}
+.d2-action-row{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;margin:18px 0 5px}
+.d2-outline-btn,.d2-danger-btn{background:#fff;border:1.5px solid #1c5b9c;color:#102d51;border-radius:11px;min-height:48px;padding:8px 10px;font-weight:850;box-shadow:0 2px 5px #10234412}
+.d2-danger-btn{border-color:#c72e2e;color:#b42323}
+.required{color:#c62828}
+body.sidebar-collapsed #nav{transform:translateX(-105%)}
+body.sidebar-collapsed header,body.sidebar-collapsed main#app{margin-left:0}
+@media(max-width:900px){
+ header{margin-left:0;padding:9px 12px;min-height:68px}
+ #nav{width:min(84vw,310px);touch-action:pan-y;pointer-events:auto;transform:translateX(-105%);visibility:hidden;transition:transform .22s ease,visibility .22s ease;z-index:140}
+ body.sidebar-open #nav{transform:translateX(0);visibility:visible;pointer-events:auto}
+ .menu-backdrop{display:block!important;position:fixed;inset:0;z-index:130;background:#03152c99;opacity:0;pointer-events:none;transition:opacity .2s}
+ body.sidebar-open .menu-backdrop{opacity:1;pointer-events:auto}
+ main#app{margin:0;padding:17px 14px 35px}
+ .d2-kpis{grid-template-columns:repeat(2,minmax(0,1fr))}
+ .d2-entry-form{grid-template-columns:repeat(2,minmax(0,1fr))}
+ .d2-add-btn{grid-column:span 2}
+ .d2-action-row{grid-template-columns:repeat(2,minmax(0,1fr))}
+}
+@media(max-width:480px){
+ .d2-page-head{align-items:flex-start;flex-direction:column}
+ .d2-kpi{min-height:76px;padding:10px;gap:8px}
+ .d2-kpi strong{font-size:17px}.d2-kpi small{font-size:10px}.kpi-icon{font-size:21px}
+ .d2-entry-form{grid-template-columns:1fr 1fr;gap:8px}
+ .d2-entry-form .field:first-child{grid-column:span 2}
+ .d2-add-btn{grid-column:span 2}
+ .d2-action-row{gap:7px}.d2-outline-btn,.d2-danger-btn{font-size:12px}
+}
+
+
+.day-history-picker{display:flex;align-items:center;justify-content:center;gap:7px;flex-wrap:wrap;margin-top:10px;padding-top:10px;border-top:1px solid #e3e8ef}
+.day-history-picker>strong{font-size:12px;color:#64748b;margin-right:3px}
+.day-history-btn{display:inline-flex;flex-direction:column;align-items:center;gap:2px;min-width:72px;padding:6px 10px;border:1px solid #cbd6e4;border-radius:9px;background:#fff;color:#173657;font-weight:850;font-size:12px}
+.day-history-btn small{font-size:9px;color:#78879a;font-weight:600}
+.day-history-btn.selected{background:linear-gradient(105deg,#f3d77d,#d8ae3e);border-color:#d5ae48;color:#142b49}
+.day-history-btn.selected small{color:#34445b}
+
+</style>
+</head>
+<body>
+<header>
+  <div class="head">
+    <div class="brand-wrap">
+      <div class="brand">OG စာရင်း</div>
+      <div class="tag">Offline + Online Sync · ဖုန်းထဲတွင်သာ သိမ်းဆည်းမည်</div>
+      <div class="sync-live" id="headerSyncStatus">Ready</div>
+    </div>
+    <div class="head-actions">
+      <button type="button" class="menu-toggle" id="menuToggle" aria-label="မီနူးဖွင့်ရန်">☰</button>
+      <span class="role" id="signedInRole" style="display:inline-flex;align-items:center;min-height:38px;padding:8px 12px"></span>
+      <button type="button" class="btn alt" id="logoutBtn" style="margin-top:6px;padding:7px 10px">Logout</button>
+    </div>
+  </div>
+</header>
+<nav id="nav">
+    <button data-page="home" class="active">ပင်မ</button>
+    <button data-page="2da">2D A</button>
+    <button data-page="2db">2D B</button>
+    <button data-page="3da">3D A</button>
+    <button data-page="3db">3D B</button>
+    <button data-page="d">D စာရင်း</button>
+    <button data-page="3d">3D စာရင်း</button>
+    <button data-page="3d_people">3D တစ်ဦးချင်း</button>
+    <button data-page="chai">ချဲကြီး</button>
+    <button data-page="chai_people">ချဲကြီး တစ်ဦးချင်းစာရင်းချုပ်</button>
+    <button data-page="chai_d">ချဲကြီး D</button>
+    <button data-page="people">တစ်ဦးချင်း</button>
+    <button data-page="daily">Daily အချုပ်</button>
+    <button data-page="backup">Backup / CSV</button>
+    <button data-page="sync">Online Sync</button>
+    <button data-page="settings">နှုန်းထား</button>
+  </nav>
+<div class="menu-backdrop" id="menuBackdrop"></div>
+
+<main id="app"></main>
+
+<div class="bottom">
+  <button data-page="home">ပင်မ</button>
+  <button data-page="daily">Daily အချုပ်</button>
+  <button data-page="people">တစ်ဦးချင်း</button>
+  <button data-page="chai">ချဲကြီး</button>
+</div>
+
+<script>
+(()=>{
+'use strict';
+const STORE='og_offline_test_v1';
+const DEFAULT_ADMIN_EMAIL='dlinelay12@gmail.com';
+const DEFAULT_STAFF_EMAIL='dlinelay@gmail.com';
+let memoryStore=null;
+const base={
+  version:8,
+  role:'Admin / Owner',
+  days:{},
+  closedDates:{},
+  rates:{
+    d2all:17,d2i:14,d2p:3,
+    d3all:12,d3i:10,d3p:2,
+    m2:80,m3:550,
+    plushAll:25,plushI:20,plushP:5
+  },
+  chaiRounds:[
+    {
+      id:1,
+      label:'အကြိမ် ၁ (14-17 ရက်)',
+      createdAt:new Date().toISOString().slice(0,10),
+      days:{}
+    }
+  ],
+  activeChaiRoundId:1,
+  opening:0,
+  sync:{
+    autoSync:true,
+    staffId:'staff_1',
+    apiKey:'AIzaSyD-zEpQU4NxYJlIr4PJ_o9dCYTHZhKIoGs',
+    databaseUrl:'https://ninja-85e1c-default-rtdb.asia-southeast1.firebasedatabase.app',
+    projectId:'ninja-85e1c',
+    authDomain:'ninja-85e1c.firebaseapp.com',
+    appId:'1:195743392864:web:fb12a1bed5d081e9aecf05',
+    adminEmail:'dlinelay12@gmail.com',
+    staffEmail:'dlinelay@gmail.com',
+    lastSyncAt:'',
+    lastSyncMsg:'မလုပ်ရသေးပါ'
+  }
+};
+
+function readRaw(){
+  try{
+    const v=window.localStorage.getItem(STORE);
+    memoryStore=v;
+    return v;
+  }catch(e){
+    return memoryStore;
+  }
+}
+
+let db;
+try{
+  db=window.__OG_EMBEDDED_DB__||JSON.parse(readRaw())||JSON.parse(JSON.stringify(base));
+}catch(e){
+  db=JSON.parse(JSON.stringify(base));
+}
+db.rates={...base.rates,...(db.rates||{})};
+delete db.rates.plushM;
+db.days=db.days||{};
+db.closedDates=db.closedDates||{};
+db.sync={...base.sync,...(db.sync||{})};
+// This OG app is paired with the confirmed ninja-85e1c Firebase project.
+// Restore the correct public web config over any stale/invalid local config.
+db.sync.apiKey=base.sync.apiKey;
+db.sync.databaseUrl=base.sync.databaseUrl;
+db.sync.projectId=base.sync.projectId;
+db.sync.authDomain=base.sync.authDomain;
+db.sync.appId=base.sync.appId;
+db.sync.adminEmail=DEFAULT_ADMIN_EMAIL;
+db.sync.staffEmail=DEFAULT_STAFF_EMAIL;
+db.sync.adminEmail=String(db.sync.adminEmail||'').trim().toLowerCase()||DEFAULT_ADMIN_EMAIL;
+db.sync.staffEmail=String(db.sync.staffEmail||'').trim().toLowerCase()||DEFAULT_STAFF_EMAIL;
+ensureWeeksInitialized();
+if(!Array.isArray(db.chaiRounds)||!db.chaiRounds.length){
+  db.chaiRounds=JSON.parse(JSON.stringify(base.chaiRounds));
+}
+if(!db.activeChaiRoundId||!db.chaiRounds.some(r=>r.id===db.activeChaiRoundId)){
+  db.activeChaiRoundId=db.chaiRounds[db.chaiRounds.length-1].id;
+}
+if(db.role!=='Admin / Owner'&&db.role!=='Staff 1'){
+  db.role='Admin / Owner';
+}
+
+const $=q=>document.querySelector(q);
+const n=v=>Number(v)||0;
+const fmt=v=>Math.round(n(v)).toLocaleString('en-US');
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const normName=s=>String(s||'').trim().replace(/\s+/g,' ');
+const nameKey=s=>normName(s).toLocaleLowerCase();
+const AUTH_STORE='og_sarinn_firebase_auth_v1';
+let authSession=null;
+try{authSession=JSON.parse(localStorage.getItem(AUTH_STORE)||'null');}catch(e){authSession=null;}
+const isAuthenticated=()=>Boolean(authSession && authSession.email && authSession.refreshToken);
+const isAdmin=()=>isAuthenticated();
+const normalizedEmail=v=>String(v||'').trim().toLowerCase();
+function accountRoleForEmail(email){
+  const e=normalizedEmail(email);
+  if(e && e===(normalizedEmail(db.sync.adminEmail)||DEFAULT_ADMIN_EMAIL))return 'Admin / Owner';
+  if(e && e===(normalizedEmail(db.sync.staffEmail)||DEFAULT_STAFF_EMAIL))return 'Staff 1';
+  return '';
+}
+function saveAuthSession(){try{localStorage.setItem(AUTH_STORE,JSON.stringify(authSession));}catch(e){}}
+function clearAuthSession(){authSession=null;try{localStorage.removeItem(AUTH_STORE);}catch(e){}}
+
+
+// ===== နေ့စွဲ & Dynamic Active Day Sequence =====
+const MM_DAYS=['တနင်္ဂနွေ','တနင်္လာ','အင်္ဂါ','ဗုဒ္ဓဟူး','ကြာသပတေး','သောကြာ','စနေ'];
+const MM_DAYS_FULL=['တနင်္ဂနွေနေ့','တနင်္လာနေ့','အင်္ဂါနေ့','ဗုဒ္ဓဟူးနေ့','ကြာသပတေးနေ့','သောကြာနေ့','စနေနေ့'];
+const MM_MONTHS=['ဇန်နဝါရီ','ဖေဖော်ဝါရီ','မတ်','ဧပြီ','မေ','ဇွန်','ဇူလိုင်','ဩဂုတ်','စက်တင်ဘာ','အောက်တိုဘာ','နိုဝင်ဘာ','ဒီဇင်ဘာ'];
+const MM_DIGITS=['၀','၁','၂','၃','၄','၅','၆','၇','၈','၉'];
+
+function toMyanmarDigits(val){
+  return String(val).replace(/\d/g, d => MM_DIGITS[Number(d)]);
+}
+
+function formatMyanmarDate(d=new Date()){
+  const x=new Date(d.getFullYear(),d.getMonth(),d.getDate());
+  const dayName=MM_DAYS_FULL[x.getDay()];
+  const dayNum=toMyanmarDigits(x.getDate());
+  const monthName=MM_MONTHS[x.getMonth()];
+  const yearNum=toMyanmarDigits(x.getFullYear());
+  return `${dayName}၊ ${dayNum} ${monthName} ${yearNum}`;
+}
+
+function formatSyncTimestamp(d=new Date()){
+  const dt=new Date(d);
+  const mm=String(dt.getMonth()+1).padStart(2,'0');
+  const dd=String(dt.getDate()).padStart(2,'0');
+  const yyyy=dt.getFullYear();
+  let hr=dt.getHours();
+  const min=String(dt.getMinutes()).padStart(2,'0');
+  const sec=String(dt.getSeconds()).padStart(2,'0');
+  const ampm=hr>=12?'PM':'AM';
+  hr=hr%12;
+  if(hr===0)hr=12;
+  return `${mm}/${dd}/${yyyy}, ${String(hr).padStart(2,'0')}:${min}:${sec} ${ampm}`;
+}
+
+function dateKey(d=new Date()){
+  const x=new Date(d.getFullYear(),d.getMonth(),d.getDate());
+  const y=x.getFullYear();
+  const m=String(x.getMonth()+1).padStart(2,'0');
+  const day=String(x.getDate()).padStart(2,'0');
+  return `${y}-${m}-${day}`;
+}
+
+function parseDateKey(k){
+  if(/^\d{4}-\d{2}-\d{2}$/.test(String(k))){
+    const [y,m,d]=String(k).split('-').map(Number);
+    return new Date(y,m-1,d);
+  }
+  const now=new Date();
+  return new Date(now.getFullYear(),now.getMonth(),now.getDate());
+}
+
+function formatDateKeyMyanmar(k){
+  return formatMyanmarDate(parseDateKey(k));
+}
+
+function ensureWeeksInitialized(){
+  if(!Array.isArray(db.weeks)||!db.weeks.length){
+    const todayKey=dateKey(new Date());
+    const w={
+      id:1,
+      label:'အပတ် ၁',
+      createdAt:todayKey,
+      daysMeta:[],
+      days:{},
+      chaiDays:{}
+    };
+    const existingKeys=Object.keys(db.days||{});
+    const sortedDateKeys=existingKeys.filter(k=>/^\d{4}-\d{2}-\d{2}$/.test(k)).sort();
+    const numericKeys=existingKeys.filter(k=>/^\d+$/.test(k)).sort((a,b)=>Number(a)-Number(b));
+
+    let nextDayNum=1;
+    sortedDateKeys.forEach(k=>{
+      w.daysMeta.push({dayNum:nextDayNum,date:k});
+      w.days[nextDayNum]=db.days[k];
+      nextDayNum++;
+    });
+    numericKeys.forEach(k=>{
+      const dNum=Number(k);
+      if(!w.days[dNum]){
+        const dt=new Date();
+        dt.setDate(dt.getDate()+(dNum-1));
+        w.daysMeta.push({dayNum:dNum,date:dateKey(dt)});
+        w.days[dNum]=db.days[k];
+        if(dNum>=nextDayNum)nextDayNum=dNum+1;
+      }
+    });
+    if(!w.daysMeta.length){
+      w.daysMeta.push({dayNum:1,date:todayKey});
+    }
+    w.daysMeta.sort((a,b)=>a.dayNum-b.dayNum);
+    db.weeks=[w];
+    db.activeWeekId=w.id;
+  }
+  if(!db.activeWeekId||!db.weeks.some(w=>w.id===db.activeWeekId)){
+    db.activeWeekId=db.weeks[db.weeks.length-1].id;
+  }
+  db.weeks.forEach(w=>{
+    w.daysMeta=Array.isArray(w.daysMeta)?w.daysMeta:[];
+    w.days=w.days||{};
+    w.chaiDays=w.chaiDays||{};
+    if(!w.daysMeta.length){
+      w.daysMeta.push({dayNum:1,date:dateKey(new Date())});
+    }
+    w.daysMeta.sort((a,b)=>a.dayNum-b.dayNum);
+  });
+}
+
+ensureWeeksInitialized();
+
+function activeWeek(){
+  ensureWeeksInitialized();
+  return db.weeks.find(w=>w.id===db.activeWeekId)||db.weeks[db.weeks.length-1];
+}
+
+function getDayMeta(dayNum, w=activeWeek()){
+  return w.daysMeta.find(m=>m.dayNum===Number(dayNum))||null;
+}
+
+function getActiveDaysList(){
+  const w=activeWeek();
+  return w.daysMeta.slice().sort((a,b)=>a.dayNum-b.dayNum).map(m=>({
+    dayNum:m.dayNum,
+    date:m.date,
+    key:m.date,
+    mmDay:MM_DAYS[parseDateKey(m.date).getDay()]
+  }));
+}
+
+function getLastActiveDayNum(){
+  const list=getActiveDaysList();
+  return list.length?list[list.length-1].dayNum:1;
+}
+
+function getWeekFirstDayKey(){
+  return 1;
+}
+
+function computeAutoDayFromDevice(){
+  const list=getActiveDaysList();
+  const todayKey=dateKey(new Date());
+  const match=list.find(x=>x.date===todayKey);
+  if(match)return match.dayNum;
+  return list.length?list[list.length-1].dayNum:1;
+}
+
+let selectedDay=computeAutoDayFromDevice();
+let current='home';
+let syncState={status:'idle',detail:''};
+
+function clampSelectedDayToSchedule(){
+  const list=getActiveDaysList();
+  if(!list.some(x=>x.dayNum===Number(selectedDay))){
+    selectedDay=list.length?list[list.length-1].dayNum:1;
+  }else{
+    selectedDay=Number(selectedDay);
+  }
+}
+
+function isOnline(){
+  return typeof navigator!=='undefined' ? navigator.onLine!==false : true;
+}
+
+function hasFirebaseConfig(){
+  const s=db.sync||{};
+  return Boolean(String(s.databaseUrl||'').trim());
+}
+
+function sanitizeStaffId(id){
+  const clean=String(id||'staff_1').trim().replace(/[^a-zA-Z0-9_-]/g,'_');
+  return clean||'staff_1';
+}
+
+function buildFirebaseNodeUrl(staffId){
+  const rawUrl=String((db.sync&&db.sync.databaseUrl)||'').trim().replace(/\/+$/,'');
+  if(!rawUrl)return '';
+  const sid=sanitizeStaffId(staffId||(db.sync&&db.sync.staffId)||'staff_1');
+  const token=authSession&&authSession.idToken?String(authSession.idToken):'';
+  const query=token?`?auth=${encodeURIComponent(token)}`:'';
+  return `${rawUrl}/og_sarinn/${encodeURIComponent(sid)}.json${query}`;
+}
+async function refreshFirebaseToken(){
+  if(!authSession||!authSession.refreshToken)throw new Error('Login သက်တမ်းကုန်သွားပါပြီ။ ပြန်ဝင်ပါ။');
+  const apiKey=String(db.sync.apiKey||'').trim();
+  if(!apiKey)throw new Error('Firebase API Key မရှိပါ။');
+  const res=await fetch(`https://securetoken.googleapis.com/v1/token?key=${encodeURIComponent(apiKey)}`,{
+    method:'POST',headers:{'Content-Type':'application/x-www-form-urlencoded'},
+    body:new URLSearchParams({grant_type:'refresh_token',refresh_token:authSession.refreshToken}).toString()
+  });
+  const data=await res.json().catch(()=>({}));
+  if(!res.ok||!data.id_token)throw new Error(data.error?.message||'Login သက်တမ်းကုန်သွားပါပြီ။');
+  authSession.idToken=data.id_token;authSession.refreshToken=data.refresh_token||authSession.refreshToken;
+  authSession.expiresAt=Date.now()+(Number(data.expires_in)||3600)*1000;saveAuthSession();
+  return authSession.idToken;
+}
+async function ensureFreshFirebaseToken(){
+  if(!isAuthenticated())throw new Error('အရင် Login ဝင်ပါ။');
+  if(!authSession.idToken||Date.now()>Number(authSession.expiresAt||0)-60000)await refreshFirebaseToken();
+  return authSession.idToken;
+}
+async function firebaseLogin(email,password){
+  const apiKey=String(db.sync.apiKey||'').trim();
+  if(!apiKey)throw new Error('Firebase API Key ကို အရင်ထည့်ပါ။');
+  const role=accountRoleForEmail(email);
+  if(!role)throw new Error('ဒီ Gmail ကို Admin Email သို့မဟုတ် Staff 1 Email အဖြစ် သတ်မှတ်မထားပါ။');
+  const res=await fetch(`https://identitytoolkit.googleapis.com/v1/accounts:signInWithPassword?key=${encodeURIComponent(apiKey)}`,{
+    method:'POST',headers:{'Content-Type':'application/json'},
+    body:JSON.stringify({email:normalizedEmail(email),password,returnSecureToken:true})
+  });
+  const data=await res.json().catch(()=>({}));
+  if(!res.ok||!data.idToken)throw new Error(data.error?.message||'Login မအောင်မြင်ပါ။ Gmail/Password ကို စစ်ပါ။');
+  authSession={email:normalizedEmail(data.email||email),localId:data.localId,idToken:data.idToken,
+    refreshToken:data.refreshToken,expiresAt:Date.now()+(Number(data.expiresIn)||3600)*1000};
+  db.role=role;db.sync.staffId=role==='Staff 1'?'staff_1':'Admin';
+  saveAuthSession();save({skipAutoSync:true});return role;
+}
+
+function updateHeaderSyncUI(){
+  const el=$('#headerSyncStatus');
+  if(!el)return;
+  if(syncState.status==='syncing'){
+    el.textContent='Syncing...';
+    el.className='sync-live syncing';
+  }else if(!isOnline()){
+    el.textContent='Offline · Local Saved';
+    el.className='sync-live offline';
+  }else if(hasFirebaseConfig()){
+    el.textContent=db.sync.lastSyncAt?`Synced · ${db.sync.lastSyncAt}`:'Online Ready';
+    el.className='sync-live';
+  }else{
+    el.textContent='Offline Ready · Config Pending';
+    el.className='sync-live';
+  }
+}
+
+function save(options={skipAutoSync:false}){
+  const raw=JSON.stringify(db);
+  memoryStore=raw;
+  let ok=false;
+  try{
+    window.localStorage.setItem(STORE,raw);
+    ok=true;
+  }catch(e){
+    ok=false;
+  }
+  updateHeaderSyncUI();
+  if(!options.skipAutoSync && isAuthenticated() && db.sync && db.sync.autoSync && hasFirebaseConfig() && isOnline()){
+    scheduleAutoPush();
+  }
+  return ok;
+}
+
+let autoSyncTimer=null;
+function scheduleAutoPush(){
+  clearTimeout(autoSyncTimer);
+  autoSyncTimer=setTimeout(()=>{
+    pushToFirebase(true);
+  },500);
+}
+
+function exportPayloadForCloud(){
+  return {
+    version:db.version||8,
+    role:db.role,
+    staffId:db.role==='Staff 1'?'staff_1':'Admin',
+    syncedFromRole:db.role,
+    updatedAt:new Date().toISOString(),
+    updatedAtLabel:formatSyncTimestamp(new Date()),
+    rates:db.rates,
+    weeks:db.weeks,
+    activeWeekId:db.activeWeekId,
+    chaiRounds:db.chaiRounds,
+    activeChaiRoundId:db.activeChaiRoundId,
+    opening:db.opening
+  };
+}
+
+function mergeCloudDataIntoLocal(remoteObj){
+  if(!remoteObj||typeof remoteObj!=='object')return false;
+  if(remoteObj.rates && typeof remoteObj.rates==='object'){
+    db.rates={...db.rates,...remoteObj.rates};
+    delete db.rates.plushM;
+  }
+  if(Array.isArray(remoteObj.weeks) && remoteObj.weeks.length){
+    db.weeks=remoteObj.weeks;
+    if(remoteObj.activeWeekId){
+      db.activeWeekId=remoteObj.activeWeekId;
+    }
+    ensureWeeksInitialized();
+  }
+  if(Array.isArray(remoteObj.chaiRounds) && remoteObj.chaiRounds.length){
+    db.chaiRounds=remoteObj.chaiRounds;
+    if(remoteObj.activeChaiRoundId){
+      db.activeChaiRoundId=remoteObj.activeChaiRoundId;
+    }
+  }
+  if(remoteObj.opening!==undefined){
+    db.opening=n(remoteObj.opening);
+  }
+  return true;
+}
+
+async function pushToFirebase(silent=false){
+  if(!isAuthenticated()){if(!silent)alert('Firebase Gmail / Password ဖြင့် Login ဝင်ပါ။');return false;}
+  const sid=db.role==='Staff 1'?'staff_1':'Admin';
+  try{await ensureFreshFirebaseToken();}catch(e){if(!silent)alert(e.message);return false;}
+  const url=buildFirebaseNodeUrl(sid);
+  if(!url){
+    if(!silent)alert('Firebase Database URL ကို အရင်ထည့်သွင်းပြီး Cloud Config သိမ်းပါ။');
+    return false;
+  }
+  if(!isOnline()){
+    syncState={status:'offline',detail:'အင်တာနက် မရှိပါ။ ဖုန်းထဲတွင် သိမ်းထားပါသည်။'};
+    updateHeaderSyncUI();
+    if(!silent)alert('အင်တာနက် ချိတ်ဆက်မှု မရှိပါ။ စာရင်းများကို ဖုန်းထဲတွင် သိမ်းဆည်းထားပါသည်။');
+    return false;
+  }
+  syncState={status:'syncing',detail:'Cloud သို့ Sync တင်နေပါသည်...'};
+  updateHeaderSyncUI();
+  if(current==='sync')render();
+
+  try{
+    const res=await fetch(url,{
+      method:'PUT',
+      headers:{'Content-Type':'application/json'},
+      body:JSON.stringify(exportPayloadForCloud())
+    });
+    if(!res.ok){
+      throw new Error(`HTTP ${res.status}`);
+    }
+    const nowStr=formatSyncTimestamp(new Date());
+    db.sync.lastSyncAt=nowStr;
+    db.sync.lastSyncMsg=`Cloud (${sid}) သို့ Sync တင်ပြီးပါပြီ`;
+    syncState={status:'ok',detail:db.sync.lastSyncMsg};
+    save({skipAutoSync:true});
+    if(current==='sync')render();
+    if(!silent)alert(`Cloud (${sid}) သို့ Sync တင်ခြင်း အောင်မြင်ပါသည်။`);
+    return true;
+  }catch(err){
+    const msg=`Sync မအောင်မြင်ပါ (${err.message||'Network Error'})`;
+    db.sync.lastSyncMsg=msg;
+    syncState={status:'error',detail:msg};
+    save({skipAutoSync:true});
+    if(current==='sync')render();
+    if(!silent)alert(`${msg}\nFirebase Database URL နှင့် Realtime Database Rules ကို စစ်ဆေးပါ။`);
+    return false;
+  }
+}
+
+async function pullFromFirebase(silent=false){
+  if(db.role!=='Admin / Owner'){if(!silent)alert('Staff 1 စာရင်းကို Admin / Owner မှသာ ဆွဲယူနိုင်ပါသည်။');return false;}
+  if(!isAuthenticated()){if(!silent)alert('Firebase Gmail / Password ဖြင့် Login ဝင်ပါ။');return false;}
+  try{await ensureFreshFirebaseToken();}catch(e){if(!silent)alert(e.message);return false;}
+  const sid='staff_1';
+  const url=buildFirebaseNodeUrl(sid);
+  if(!url){
+    if(!silent)alert('Firebase Database URL ကို အရင်ထည့်သွင်းပြီး Cloud Config သိမ်းပါ။');
+    return false;
+  }
+  if(!isOnline()){
+    syncState={status:'offline',detail:'အင်တာနက် မရှိပါ။'};
+    updateHeaderSyncUI();
+    if(!silent)alert('အင်တာနက် ချိတ်ဆက်မှု မရှိပါ။');
+    return false;
+  }
+  syncState={status:'syncing',detail:`${sid} စာရင်းများကို Cloud မှ ဆွဲယူနေပါသည်...`};
+  updateHeaderSyncUI();
+  if(current==='sync')render();
+
+  try{
+    const res=await fetch(url,{method:'GET'});
+    if(!res.ok){
+      throw new Error(`HTTP ${res.status}`);
+    }
+    const remote=await res.json();
+    if(!remote){
+      syncState={status:'ok',detail:`${sid} အတွက် Cloud ပေါ်တွင် စာရင်းမရှိသေးပါ။`};
+      updateHeaderSyncUI();
+      if(current==='sync')render();
+      if(!silent)alert(`${sid} အတွက် Cloud ပေါ်တွင် စာရင်းမရှိသေးပါ။`);
+      return false;
+    }
+    mergeCloudDataIntoLocal(remote);
+    const nowStr=formatSyncTimestamp(new Date());
+    db.sync.lastSyncAt=nowStr;
+    db.sync.lastSyncMsg=`${sid} စာရင်းများကို Cloud မှ ဆွဲယူပြီးပါပြီ`;
+    syncState={status:'ok',detail:db.sync.lastSyncMsg};
+    save({skipAutoSync:true});
+    render();
+    if(!silent)alert(`${sid} စာရင်းများကို ဆွဲယူပြီးပါပြီ။`);
+    return true;
+  }catch(err){
+    const msg=`ဆွဲယူမှု မအောင်မြင်ပါ (${err.message||'Network Error'})`;
+    db.sync.lastSyncMsg=msg;
+    syncState={status:'error',detail:msg};
+    save({skipAutoSync:true});
+    if(current==='sync')render();
+    if(!silent)alert(`${msg}\nFirebase Database URL ကို စစ်ဆေးပါ။`);
+    return false;
+  }
+}
+
+function dayData(d=selectedDay){
+  const w=activeWeek();
+  const num=Number(d)||1;
+  if(!w.days[num]){
+    w.days[num]={entries:{'2da':[],'2db':[],'3da':[],'3db':[]},daily:{ယူ:0,စိုက်:0},plush:false,personStatus:{},chaiStatus:{},openingByPerson:{}};
+  }
+  let x=w.days[num];
+  x.entries=x.entries||{'2da':[],'2db':[],'3da':[],'3db':[]};
+  x.daily=x.daily||{ယူ:0,စိုက်:0};
+  x.personStatus=x.personStatus||{};
+  x.chaiStatus=x.chaiStatus||{};
+  x.openingByPerson=x.openingByPerson||{};
+  return x;
+}
+
+function activeChaiRound(){
+  let r=db.chaiRounds.find(x=>x.id===db.activeChaiRoundId)||db.chaiRounds[db.chaiRounds.length-1];
+  r.days=r.days||{};
+  return r;
+}
+
+function chaiDayData(d=selectedDay,round=activeChaiRound()){
+  const w=activeWeek();
+  w.chaiDays=w.chaiDays||{};
+  const key=String(d);
+  if(!Array.isArray(w.chaiDays[key]))w.chaiDays[key]=[];
+  return w.chaiDays[key];
+}
+
+function getMergedChaiRowsForDay(d,round=activeChaiRound()){
+  const w=activeWeek();
+  const baseRows=[...(chaiDayData(d,round)||[])];
+  const lastDay=getLastActiveDayNum();
+  if(Number(d)===lastDay){
+    ['6','7'].forEach(wkDay=>{
+      const extra=w.chaiDays&&Array.isArray(w.chaiDays[wkDay])?w.chaiDays[wkDay]:[];
+      if(extra.length)baseRows.push(...extra);
+    });
+  }
+  return baseRows;
+}
+
+function daySelect(){
+  const w=activeWeek();
+  const list=getActiveDaysList();
+  const meta=getDayMeta(selectedDay,w);
+  const selectedDateStr=meta?formatDateKeyMyanmar(meta.date):formatMyanmarDate(new Date());
+  const todayStr=formatMyanmarDate(new Date());
+  const isFirstDay=(Number(selectedDay)===1);
+  const hasWeekendChai=(w.chaiDays&&((w.chaiDays['6']&&w.chaiDays['6'].length)||(w.chaiDays['7']&&w.chaiDays['7'].length)));
+  const isMaxDay=(list.length>=5);
+
+  return `
+  <div class="day-wrap" style="text-align:center">
+    <div style="display:flex;align-items:center;justify-content:center;gap:10px;flex-wrap:wrap">
+      <span class="pill" style="background:linear-gradient(135deg,#0b1b36,#1a3f75);color:#f5e6b3;border-color:#d4af37;font-size:15px;padding:6px 16px">Day ${selectedDay}</span>
+      <strong style="color:var(--navy);font-size:15.5px">${esc(selectedDateStr)}</strong>
+    </div>
+    <div class="day-meta" style="justify-content:center;border-top:none;padding-top:4px;margin-top:2px">
+      <span>ဖုန်းရက်စွဲ: <strong id="liveMyanmarDate">${esc(todayStr)}</strong>${hasWeekendChai?' · စနေ/တနင်္ဂနွေ ချဲကြီး ပေါင်းပြီး':''}</span>
+    </div>
+    <div class="day-history-picker" aria-label="နေ့စဉ်စာရင်း History">
+      <strong>နေ့စဉ်စာရင်း ပြန်ကြည့်ရန်</strong>
+      ${list.map(item=>`<button type="button" class="day-history-btn ${Number(item.dayNum)===Number(selectedDay)?'selected':''}" data-select-day="${item.dayNum}">Day ${item.dayNum}<small>${esc(formatDateKeyMyanmar(item.date))}</small></button>`).join('')}
+    </div>
+    ${isFirstDay?`<div class="notice" style="margin-top:10px;text-align:left;font-size:12.5px">Day 1 — ယခင်ပတ်လက်ကျန်ကြွေးကို <a href="#" data-page="people" style="color:var(--blue);font-weight:800;text-decoration:underline">တစ်ဦးချင်းစာရင်း</a> တွင် အမည်အလိုက် ထည့်သွင်းနိုင်ပါသည်။</div>`:''}
+    ${isAdmin()?`
+    <div style="margin-top:12px">
+      ${isMaxDay?`
+        <button type="button" class="btn gold full" id="startNewWeekBtn">+ အပတ်အသစ် (Day 1) စတင်ရန်</button>
+      `:`
+        <button type="button" class="btn gold full" id="openNextDayPickerBtn">+ နောက်နေ့စာရင်းစတင်ရန်</button>
+        <div id="nextDayPickerBox" style="display:none;margin-top:10px;padding:12px;border:1.5px solid #e5c972;border-radius:12px;background:#fffdf5">
+          <div class="field" style="margin:0 0 8px;text-align:left">
+            <label for="newEntryDateInput">နောက်နေ့စာရင်း ရက်စွဲရွေးချယ်ပါ (ပိတ်ရက်များကို ကျော်နိုင်သည်)</label>
+            <input type="date" id="newEntryDateInput" value="${esc(dateKey(new Date()))}">
+          </div>
+          <div class="btnrow">
+            <button type="button" class="btn full" id="confirmNextDayBtn">အတည်ပြုမည် (Day ${list.length+1})</button>
+            <button type="button" class="btn alt" id="cancelNextDayBtn">ပယ်ဖျက်</button>
+          </div>
+        </div>
+      `}
+    </div>
+    `:''}
+  </div>`;
+}
+
+function heading(t,h=''){
+  return `<div class="title">${esc(t)}</div>${h?`<div class="hint">${h}</div>`:''}`;
+}
+
+function totals(kind,d=selectedDay){
+  let e=dayData(d).entries;
+  let a=[...(e[kind+'a']||[]),...(e[kind+'b']||[])];
+  return {
+    sales:a.reduce((s,x)=>s+n(x.sales),0),
+    comp:a.reduce((s,x)=>s+n(x.comp),0)
+  };
+}
+
+function calculation(kind,d=selectedDay){
+  let r=db.rates,x=totals(kind,d),is2=kind==='2d';
+  let rate=is2?r.d2all:r.d3all;
+  let mult=is2?r.m2:r.m3;
+  let p=is2?r.d2p:r.d3p;
+  let salesPercent=x.sales*rate/100;
+  let compResult=x.comp*mult;
+  return {
+    ...x,
+    rate,
+    mult,
+    p,
+    salesPercent,
+    compResult,
+    result:x.sales-salesPercent-compResult,
+    pResult:x.sales*p/100
+  };
+}
+
+// ===== Receipt-style (PT ဥပမာပုံစံ) Render Helper =====
+function renderReceiptBlock({title='',rowALabel,rowASales,rowAComp,rowBLabel,rowBSales,rowBComp,totalSales,totalComp,ratePct,pctAmt,afterPct,mult,compResult,resultLabel,resultVal}){
+  const resClass=resultVal>=0?'txt-profit':'txt-loss';
+  const hasMult=(mult!==null && mult!==undefined);
+  return `
+  <div class="receipt-box">
+    ${title?`<div class="receipt-sub-title">${esc(title)}</div>`:''}
+    <table class="receipt-tbl">
+      ${rowALabel?`<tr>
+        <td class="rc-lbl">${esc(rowALabel)}</td>
+        <td class="rc-sales">${fmt(rowASales)}</td>
+        <td class="rc-comp">${fmt(rowAComp)}</td>
+      </tr>`:''}
+      ${rowBLabel?`<tr>
+        <td class="rc-lbl">${esc(rowBLabel)}</td>
+        <td class="rc-sales">${fmt(rowBSales)}</td>
+        <td class="rc-comp">${fmt(rowBComp)}</td>
+      </tr>`:''}
+      ${(rowALabel||rowBLabel)?`<tr class="rc-line">
+        <td></td>
+        <td><div class="bar"></div></td>
+        <td><div class="bar"></div></td>
+      </tr>`:''}
+      <tr>
+        <td class="rc-lbl">${(rowALabel||rowBLabel)?'':'စုစုပေါင်း'}</td>
+        <td class="rc-sales"><strong>${fmt(totalSales)}</strong></td>
+        <td class="rc-comp"><strong>${fmt(totalComp)}</strong></td>
+      </tr>
+      <tr>
+        <td class="rc-lbl">${esc(ratePct)}%</td>
+        <td class="rc-sales">${fmt(pctAmt)}</td>
+        <td class="rc-comp">${hasMult?`*${esc(mult)}`:'(မူရင်း)'}</td>
+      </tr>
+      <tr class="rc-line">
+        <td></td>
+        <td><div class="bar"></div></td>
+        <td><div class="bar"></div></td>
+      </tr>
+      <tr>
+        <td class="rc-lbl"></td>
+        <td class="rc-sales"><strong>${fmt(afterPct)}</strong></td>
+        <td class="rc-comp"><strong>${fmt(compResult)}</strong></td>
+      </tr>
+      <tr>
+        <td class="rc-lbl">အလျော်</td>
+        <td class="rc-sales txt-comp"><strong>${fmt(compResult)}</strong></td>
+        <td class="rc-comp"></td>
+      </tr>
+      <tr class="rc-full-line">
+        <td colspan="3"><div class="bar"></div></td>
+      </tr>
+      <tr class="rc-res">
+        <td class="rc-lbl" colspan="2">${esc(resultLabel)}</td>
+        <td class="rc-comp ${resClass}">${fmt(resultVal)}</td>
+      </tr>
+    </table>
+  </div>`;
+}
+
+function entryPage(type){
+  const is2=type.startsWith('2d'), isA=type.endsWith('a');
+  const kind=is2?'2D':'3D', letter=isA?'A':'B';
+  const label=kind+' '+letter+(isA?' (မနက်ပိုင်း)':' (ညနေပိုင်း)');
+  const rows=dayData().entries[type]||[];
+  const all=dayData().entries;
+  const sales=rows.reduce((v,x)=>v+n(x.sales),0);
+  const comp=rows.reduce((v,x)=>v+n(x.comp),0);
+  const rate=is2?db.rates.d2i:db.rates.d3i;
+  const mult=is2?db.rates.m2:db.rates.m3;
+  const people=collectPeople(selectedDay);
+  const calcRows=rows.map((x,i)=>{
+    const p=people.get(nameKey(normName(x.name)));
+    const personSales=is2?(p?p.d2s:0):(p?p.d3s:0);
+    const personComp=is2?(p?p.d2c:0):(p?p.d3c:0);
+    const pct=personSales*rate/100;
+    const compValue=personComp*mult;
+    const result=personSales-pct-compValue;
+    return {...x,index:i,pct,compValue,result};
+  });
+  const totalPct=calcRows.reduce((v,x)=>v+x.pct,0);
+  const totalCompValue=calcRows.reduce((v,x)=>v+x.compValue,0);
+  const totalResult=calcRows.reduce((v,x)=>v+x.result,0);
+  const pageHint='A / B စာရင်းကို သီးခြားထည့်သွင်းပါ။ တစ်ဦးချင်းရလဒ်ကို A+B ပေါင်းထားသော အမည်တူစာရင်းအပေါ် အခြေခံပြသထားသည်။';
+  return `
+  <div class="d2-page-head">
+    <div><div class="title">${label}</div><div class="hint">${pageHint}</div></div>
+    <div class="d2-head-actions"><span class="d2-day-chip">Day ${selectedDay}</span></div>
+  </div>
+  <section class="d2-kpis">
+    <div class="d2-kpi kpi-blue"><span class="kpi-icon">▤</span><div><small>စုစုပေါင်း ရောင်းအား</small><strong>${fmt(sales)}</strong></div></div>
+    <div class="d2-kpi kpi-red"><span class="kpi-icon">▧</span><div><small>စုစုပေါင်း အလျော်</small><strong>${fmt(comp)}</strong></div></div>
+    <div class="d2-kpi kpi-green"><span class="kpi-icon">▥</span><div><small>${kind} တစ်ဦးချင်း / ရလဒ်</small><strong>${fmt(totalResult)}</strong></div></div>
+    <div class="d2-kpi kpi-gold"><span class="kpi-icon">♙</span><div><small>စာရင်းအရေအတွက်</small><strong>${rows.length} ဦး</strong></div></div>
+  </section>
+  <section class="d2-entry-panel">
+    <h3><span class="d2-section-icon">✎</span> စာရင်းသွင်းခြင်း</h3>
+    <form id="entryForm" class="d2-entry-form">
+      <div class="field"><label>အမည် <b class="required">*</b></label><input name="name" required autocomplete="off" placeholder="အမည်ထည့်ပါ"></div>
+      <div class="field"><label>ရောင်းအား</label><input name="sales" type="number" min="0" inputmode="numeric" placeholder="ရောင်းအား ထည့်ပါ"></div>
+      <div class="field"><label>အလျော်</label><input name="comp" type="number" min="0" inputmode="numeric" placeholder="အလျော် ထည့်ပါ"></div>
+      <button class="btn d2-add-btn" type="submit"><span>＋</span> စာရင်းသွင်းမည်</button>
+    </form>
+  </section>
+  <section class="d2-table-section">
+    <h3><span class="d2-section-icon">▤</span> ထည့်သွင်းထားသောစာရင်း <span class="pill">${rows.length}</span></h3>
+    ${rows.length?`<div class="d2-table-scroll"><table class="d2-ledger-table">
+      <thead><tr><th>#</th><th>အမည်</th><th class="r">ရောင်းအား</th><th class="r">အလျော်</th><th class="r">${kind} ${rate}%</th><th class="r">အလျော် × ${mult}</th><th class="r">ရလဒ်</th><th>ယူ/စိုက်</th>${isAdmin()?'<th>လုပ်ဆောင်ချက်</th>':''}</tr></thead>
+      <tbody>${calcRows.map(x=>`<tr>
+        <td>${x.index+1}</td><td class="txt-name">${esc(x.name)}</td>
+        <td class="r d2-sales-cell">${fmt(x.sales)}</td><td class="r txt-comp">${n(x.comp)?fmt(x.comp):'—'}</td>
+        <td class="r">${fmt(x.pct)}</td><td class="r txt-comp">${fmt(x.compValue)}</td>
+        <td class="r ${x.result>=0?'txt-profit':'txt-loss'}">${fmt(x.result)}</td>
+        <td>—</td>${isAdmin()?`<td><button class="d2-icon-btn" data-delete="${type}:${x.index}" title="ဖျက်ရန်">⌫</button></td>`:''}
+      </tr>`).join('')}</tbody>
+      <tfoot><tr><th colspan="2">စုစုပေါင်း</th><th class="r">${fmt(sales)}</th><th class="r">${fmt(comp)}</th><th class="r">${fmt(totalPct)}</th><th class="r">${fmt(totalCompValue)}</th><th class="r ${totalResult>=0?'txt-profit':'txt-loss'}">${fmt(totalResult)}</th><th colspan="${isAdmin()?2:1}"></th></tr></tfoot>
+    </table></div>`:'<div class="d2-empty">စာရင်းမရှိသေးပါ။ အပေါ်က Form မှာ အမည်နဲ့ ငွေပမာဏ ထည့်ပြီး စာရင်းသွင်းနိုင်ပါတယ်။</div>'}
+  </section>
+  <div class="d2-action-row">
+    <button class="d2-outline-btn" data-page="people">☷　တစ်ဦးချင်းစာရင်း</button>
+    <button class="d2-outline-btn" data-page="daily">Σ　Daily အချုပ်</button>
+    <button class="d2-outline-btn" onclick="window.print()">▣　ပုံနှိပ် (Print)</button>
+    <button class="d2-danger-btn" type="button" id="clearCurrentLedger">▤　စာရင်းရှင်းရန်</button>
+  </div>`;
+}
+function summaryPage(kind){
+  let x=calculation(kind),is2=kind==='2d',name=is2?'D':'3D';
+  let resClass=x.result>=0?'txt-profit':'txt-loss';
+  return heading(name+' စာရင်း',is2?'2D A + B ပေါင်းထားသော စာရင်း။ တွက်ချက်မှုကို တစ်ဆင့်ချင်းပြထားသည်။':'3D A + B ပေါင်းထားသော သီးခြားစာရင်း။ တွက်ချက်မှုကို တစ်ဆင့်ချင်းပြထားသည်။')+
+  `<section class="panel">
+    <h3>${is2?'2D A + B':'3D A + B'} စုစုပေါင်းတွက်ချက်မှု</h3>
+    <div class="step"><span class="stepno">၁</span><div class="stepbody">စုစုပေါင်းရောင်းအား</div><div class="stepval"><span class="txt-sales">${fmt(x.sales)}</span></div></div>
+    <div class="step"><span class="stepno">၂</span><div class="stepbody">ရောင်းအား × ${x.rate}%<small>${fmt(x.sales)} × ${x.rate}%</small></div><div class="stepval">${fmt(x.salesPercent)}</div></div>
+    <div class="step"><span class="stepno">၃</span><div class="stepbody">စုစုပေါင်းအလျော်</div><div class="stepval txt-comp">${fmt(x.comp)}</div></div>
+    <div class="step"><span class="stepno">၄</span><div class="stepbody">အလျော် × ${x.mult}<small>${fmt(x.comp)} × ${x.mult}</small></div><div class="stepval txt-comp">${fmt(x.compResult)}</div></div>
+    <div class="step"><span class="stepno">၅</span><div class="stepbody">${name} ရလဒ် (${x.result>=0?'အမြတ်':'အရှုံး'})<small>ရောင်းအား − ရောင်းအားရာခိုင်နှုန်း − အလျော်ရလဒ်</small></div><div class="stepval ${resClass}">${fmt(x.result)}</div></div>
+    <div class="step"><span class="stepno">၆</span><div class="stepbody">${is2?'2D P':'3D P'} (${x.p}%)<small>${fmt(x.sales)} × ${x.p}%</small></div><div class="stepval txt-profit">${fmt(x.pResult)}</div></div>
+  </section>
+  <div class="btnrow">
+    <button class="btn alt" data-page="${is2?'2da':'3da'}">A Ledger</button>
+    <button class="btn alt" data-page="${is2?'2db':'3db'}">B Ledger</button>
+    ${!is2?'<button class="btn gold" data-page="3d_people">3D တစ်ဦးချင်း</button>':''}
+  </div>`;
+}
+
+// ===== 3D တစ်ဦးချင်း စာရင်း (A/B ခွဲပြ Receipt ပုံစံ) =====
+function collect3DPeople(d=selectedDay){
+  let map=new Map(),e=dayData(d).entries;
+  ['3da','3db'].forEach(type=>{
+    (e[type]||[]).forEach(row=>{
+      let name=normName(row.name);
+      if(!name)return;
+      let key=nameKey(name);
+      if(!map.has(key)){
+        map.set(key,{key,name,d3as:0,d3ac:0,d3bs:0,d3bc:0,d3s:0,d3c:0});
+      }
+      let p=map.get(key);
+      if(type==='3da'){
+        p.d3as+=n(row.sales);
+        p.d3ac+=n(row.comp);
+      }else{
+        p.d3bs+=n(row.sales);
+        p.d3bc+=n(row.comp);
+      }
+      p.d3s+=n(row.sales);
+      p.d3c+=n(row.comp);
+    });
+  });
+  return map;
+}
+
+function individual3DStepCalc(p,r=db.rates){
+  const sales=n(p.d3s);
+  const comp=n(p.d3c);
+  const rateI=n(r.d3i);
+  const mult=n(r.m3);
+  const pctAmt=sales*rateI/100;
+  const afterPct=sales-pctAmt;
+  const compAmt=comp*mult;
+  const result=afterPct-compAmt;
+  return {sales,comp,rateI,mult,pctAmt,afterPct,compAmt,result};
+}
+
+function threeDPeoplePage(){
+  const r=db.rates;
+  const map=collect3DPeople(selectedDay);
+  const rows=[...map.values()].map(p=>({...p,...individual3DStepCalc(p,r)}));
+
+  return heading(
+    '3D တစ်ဦးချင်းစာရင်း',
+    `3D A / 3D B ခွဲပြပြီး အဆင့်ဆင့်တွက်ချက်မှု — ရောင်းအား − ${r.d3i}% − (အလျော် × ${r.m3})`
+  )+`
+  <section class="panel">
+    <h3>3D တစ်ဦးချင်း စာရင်းချုပ် <span class="pill">${rows.length}</span></h3>
+    ${rows.length?rows.map(p=>`
+      <section class="p-card">
+        <div class="p-card-head">
+          <div class="txt-name" style="font-size:18px">${esc(p.name)}</div>
+          <span class="pill">3D</span>
+        </div>
+        ${renderReceiptBlock({
+          rowALabel:'3D A', rowASales:p.d3as, rowAComp:p.d3ac,
+          rowBLabel:'3D B', rowBSales:p.d3bs, rowBComp:p.d3bc,
+          totalSales:p.sales, totalComp:p.comp,
+          ratePct:p.rateI, pctAmt:p.pctAmt, afterPct:p.afterPct,
+          mult:p.mult, compResult:p.compAmt,
+          resultLabel:'3D ရလဒ်', resultVal:p.result
+        })}
+      </section>
+    `).join(''):'<div class="empty">3D တစ်ဦးချင်းစာရင်း မရှိသေးပါ</div>'}
+  </section>
+  <div class="btnrow">
+    <button class="btn alt" data-page="3d">3D စာရင်း</button>
+    <button class="btn alt" data-page="people">တစ်ဦးချင်းစာရင်း</button>
+  </div>`;
+}
+
+// ===== ချဲကြီး (CHAI GYI) FUNCTIONS =====
+function collectChaiPeople(d=selectedDay,round=activeChaiRound()){
+  let map=new Map();
+  let rows=getMergedChaiRowsForDay(d,round);
+  rows.forEach(row=>{
+    let name=normName(row.name);
+    if(!name)return;
+    let key=nameKey(name);
+    if(!map.has(key)){
+      map.set(key,{key,name,sales:0,comp:0});
+    }
+    let p=map.get(key);
+    p.sales+=n(row.sales);
+    p.comp+=n(row.comp);
+  });
+  return map;
+}
+
+function chaiIndividualCalc(p,r=db.rates){
+  const sales=n(p.sales);
+  const comp=n(p.comp);
+  const rateI=(r&&r.plushI!==undefined&&r.plushI!==null&&r.plushI!=='')?n(r.plushI):20;
+  const pctAmt=sales*rateI/100;
+  const afterPct=sales-pctAmt;
+  const compAmt=comp;
+  const result=afterPct-compAmt;
+  return {sales,comp,rateI,pctAmt,afterPct,compAmt,result};
+}
+
+function chaiSummaryCalc(d=selectedDay,round=activeChaiRound()){
+  const rows=getMergedChaiRowsForDay(d,round);
+  const r=db.rates||{};
+  const totalSales=rows.reduce((s,x)=>s+n(x.sales),0);
+  const totalComp=rows.reduce((s,x)=>s+n(x.comp),0);
+  const rateAll=(r.plushAll!==undefined&&r.plushAll!==null&&r.plushAll!=='')?n(r.plushAll):25;
+  const rateP=(r.plushP!==undefined&&r.plushP!==null&&r.plushP!=='')?n(r.plushP):5;
+  const pctAmt=totalSales*rateAll/100;
+  const compAmt=totalComp;
+  const chaiD=totalSales-pctAmt-compAmt;
+  const chaiP=totalSales*rateP/100;
+  return {count:rows.length,hasChai:rows.length>0,sales:totalSales,comp:totalComp,rateAll,rateP,pctAmt,compAmt,chaiD,chaiP};
+}
+
+function chaiPage(){
+  const round=activeChaiRound();
+  const rows=chaiDayData(selectedDay,round);
+  const mergedRows=getMergedChaiRowsForDay(selectedDay,round);
+  const sum=chaiSummaryCalc(selectedDay,round);
+  const satRows=activeWeek().chaiDays&&activeWeek().chaiDays['6']?activeWeek().chaiDays['6']:[];
+  const sunRows=activeWeek().chaiDays&&activeWeek().chaiDays['7']?activeWeek().chaiDays['7']:[];
+
+  return heading('ချဲကြီး','14–17 ရက် အကြိမ်စနစ်။ စနေ/တနင်္ဂနွေ ချဲကြီးစာရင်းကို ထိုအပတ်နောက်ဆုံး Day နှင့် အလိုအလျောက် ပေါင်းထည့်ပါသည်။')+
+  `<section class="panel">
+    <h3>ချဲကြီး အကြိမ်စီမံခန့်ခွဲမှု & History</h3>
+    <div class="field">
+      <label>လက်ရှိအကြိမ် / History မှ ပြန်ကြည့်ရန်</label>
+      <select id="chaiRoundSelect">
+        ${db.chaiRounds.map(r=>`<option value="${r.id}" ${r.id===round.id?'selected':''}>${esc(r.label)} (${esc(r.createdAt||'')})</option>`).join('')}
+      </select>
+    </div>
+    ${isAdmin()?`<button type="button" class="btn gold full" id="newChaiRoundBtn">ချဲကြီး အကြိမ်အသစ် စတင်မည် (14-17 ရက်)</button>`:''}
+  </section>
+  <section class="panel">
+    <h3>ချဲကြီး — စာရင်းသွင်းရန်</h3>
+    <form id="chaiForm">
+      <div class="field"><label>အမည်</label><input name="name" required autocomplete="off" placeholder="အမည် (ဥပမာ မောင်မောင်)"></div>
+      <div class="grid">
+        <div class="field"><label>ရောင်းအား</label><input name="sales" type="number" min="0" inputmode="numeric" placeholder="0"></div>
+        <div class="field"><label>အလျော်</label><input name="comp" type="number" min="0" inputmode="numeric" placeholder="0"></div>
+      </div>
+      <div class="field">
+        <label>ထည့်သွင်းမည့်နေ့ (Thai Lottery စနေ/တနင်္ဂနွေ ပါဝင်)</label>
+        <select name="chaiDay">
+          <option value="${selectedDay}" selected>Day ${selectedDay} (${esc(getDayMeta(selectedDay)?formatDateKeyMyanmar(getDayMeta(selectedDay).date):'')})</option>
+          <option value="6">စနေ (နောက်ဆုံး Day နှင့် ပေါင်းမည်)</option>
+          <option value="7">တနင်္ဂနွေ (နောက်ဆုံး Day နှင့် ပေါင်းမည်)</option>
+        </select>
+      </div>
+      <button class="btn full">ချဲကြီး စာရင်းသွင်းမည်</button>
+    </form>
+  </section>
+  <section class="panel">
+    <h3>ထည့်ထားသော ချဲကြီးစာရင်း (${mergedRows.length}) <span class="pill">ချဲကြီး D: ${fmt(sum.chaiD)}</span></h3>
+    ${satRows.length||sunRows.length?`<div class="muted" style="margin-bottom:8px">စနေ: ${satRows.length} ခု · တနင်္ဂနွေ: ${sunRows.length} ခု (Day ${getLastActiveDayNum()} (${esc(getDayMeta(getLastActiveDayNum())?formatDateKeyMyanmar(getDayMeta(getLastActiveDayNum()).date):'')}) နှင့် ပေါင်းပြီး)</div>`:''}
+    ${rows.length?`<table>
+      <tr><th>#</th><th>အမည်</th><th class="r">ရောင်းအား</th><th class="r">အလျော်</th>${isAdmin()?'<th></th>':''}</tr>
+      ${rows.map((x,i)=>`<tr>
+        <td>${i+1}</td>
+        <td class="txt-name">${esc(x.name)}</td>
+        <td class="r"><span class="txt-sales">${fmt(x.sales)}</span></td>
+        <td class="r txt-comp">${fmt(x.comp)}</td>
+        ${isAdmin()?`<td><button class="btn alt" style="min-height:36px;padding:6px 10px" data-chai-delete="${selectedDay}:${i}">ဖျက်</button></td>`:''}
+      </tr>`).join('')}
+    </table>`:'<div class="empty">လက်ရှိနေ့ ချဲကြီးစာရင်း မရှိသေးပါ</div>'}
+    ${[6,7].map(wk=>{
+      const list=activeWeek().chaiDays&&activeWeek().chaiDays[String(wk)]?activeWeek().chaiDays[String(wk)]:[];
+      if(!list.length)return '';
+      return `<div style="margin-top:14px"><div class="muted" style="font-weight:800;margin-bottom:6px">${wk===6?'စနေ ချဲကြီးစာရင်း':'တနင်္ဂနွေ ချဲကြီးစာရင်း'} (${list.length})</div><table>
+        ${list.map((x,i)=>`<tr><td>${i+1}</td><td class="txt-name">${esc(x.name)}</td><td class="r"><span class="txt-sales">${fmt(x.sales)}</span></td><td class="r txt-comp">${fmt(x.comp)}</td>${isAdmin()?`<td><button class="btn alt" style="min-height:36px;padding:6px 10px" data-chai-delete="${wk}:${i}">ဖျက်</button></td>`:''}</tr>`).join('')}
+      </table></div>`;
+    }).join('')}
+  </section>
+  <div class="btnrow">
+    <button class="btn alt" data-page="chai_people">ချဲကြီး တစ်ဦးချင်းစာရင်းချုပ်</button>
+    <button class="btn alt" data-page="chai_d">ချဲကြီး D</button>
+  </div>`;
+}
+
+function chaiPeoplePage(){
+  const round=activeChaiRound();
+  const map=collectChaiPeople(selectedDay,round);
+  const rows=[...map.values()].map(p=>({...p,...chaiIndividualCalc(p,db.rates)}));
+  return heading('ချဲကြီး တစ်ဦးချင်းစာရင်းချုပ်',`အမည်တူသူများကို စုစည်းပြီး အဆင့်ဆင့်တွက်ချက်မှု · ${esc(round.label)} · ရောင်းအား − ${db.rates.plushI||20}% − အလျော် (မူရင်းငွေ)`)+
+  `<section class="panel">
+    <h3>ချဲကြီး တစ်ဦးချင်း စာရင်းချုပ် <span class="pill">${rows.length}</span></h3>
+    ${rows.length?rows.map(p=>`
+      <section class="p-card">
+        <div class="p-card-head">
+          <div class="txt-name" style="font-size:18px">${esc(p.name)}</div>
+          <span class="pill">ချဲကြီး</span>
+        </div>
+        ${renderReceiptBlock({
+          totalSales:p.sales, totalComp:p.comp,
+          ratePct:p.rateI, pctAmt:p.pctAmt, afterPct:p.afterPct,
+          mult:null, compResult:p.compAmt,
+          resultLabel:'ချဲကြီး ရလဒ်', resultVal:p.result
+        })}
+      </section>
+    `).join(''):'<div class="empty">ချဲကြီး တစ်ဦးချင်းစာရင်း မရှိသေးပါ</div>'}
+  </section>`;
+}
+
+function chaiDPage(){
+  const round=activeChaiRound();
+  const s=chaiSummaryCalc(selectedDay,round);
+  return heading('ချဲကြီး D',`ချဲကြီး စုစုပေါင်းအချုပ်ရလဒ် · ${esc(round.label)} (ပုံမှန် D / 3D ထဲ မရောပါ)`)+
+  `<section class="panel">
+    <h3>ချဲကြီး D — စုစုပေါင်းတွက်ချက်မှု</h3>
+    <div class="step"><span class="stepno">၁</span><div class="stepbody">စုစုပေါင်းရောင်းအား</div><div class="stepval"><span class="txt-sales">${fmt(s.sales)}</span></div></div>
+    <div class="step"><span class="stepno">၂</span><div class="stepbody">ရောင်းအား × ${s.rateAll}%<small>${fmt(s.sales)} × ${s.rateAll}%</small></div><div class="stepval">${fmt(s.pctAmt)}</div></div>
+    <div class="step"><span class="stepno">၃</span><div class="stepbody">စုစုပေါင်းအလျော်</div><div class="stepval txt-comp">${fmt(s.comp)}</div></div>
+    <div class="step"><span class="stepno">၄</span><div class="stepbody">အလျော် (မူရင်းငွေ၊ မြှောက်ကိန်းမရှိ)</div><div class="stepval txt-comp">${fmt(s.compAmt)}</div></div>
+    <div class="step"><span class="stepno">၅</span><div class="stepbody">ချဲကြီး D (${s.chaiD>=0?'အမြတ်':'အရှုံး'})<small>ရောင်းအား − ${s.rateAll}% − အလျော်</small></div><div class="stepval ${s.chaiD>=0?'txt-profit':'txt-loss'}">${fmt(s.chaiD)}</div></div>
+    <div class="step"><span class="stepno">၆</span><div class="stepbody">ချဲကြီး P (${s.rateP}%)<small>${fmt(s.sales)} × ${s.rateP}%</small></div><div class="stepval txt-profit">${fmt(s.chaiP)}</div></div>
+  </section>`;
+}
+
+// ===== ပုံမှန် တစ်ဦးချင်း & ချိတ်ဆက်မှု (2D A/B & 3D A/B အသေးစိတ်ပါ) =====
+function collectPeople(d){
+  let map=new Map(),e=dayData(d).entries;
+
+  ['2da','2db','3da','3db'].forEach(type=>{
+    (e[type]||[]).forEach(row=>{
+      let name=normName(row.name);
+      if(!name)return;
+      let key=nameKey(name);
+      if(!map.has(key)){
+        map.set(key,{
+          name,
+          d2as:0,d2ac:0,d2bs:0,d2bc:0,d2s:0,d2c:0,
+          d3as:0,d3ac:0,d3bs:0,d3bc:0,d3s:0,d3c:0
+        });
+      }
+      let p=map.get(key);
+      if(type==='2da'){ p.d2as+=n(row.sales); p.d2ac+=n(row.comp); p.d2s+=n(row.sales); p.d2c+=n(row.comp); }
+      else if(type==='2db'){ p.d2bs+=n(row.sales); p.d2bc+=n(row.comp); p.d2s+=n(row.sales); p.d2c+=n(row.comp); }
+      else if(type==='3da'){ p.d3as+=n(row.sales); p.d3ac+=n(row.comp); p.d3s+=n(row.sales); p.d3c+=n(row.comp); }
+      else if(type==='3db'){ p.d3bs+=n(row.sales); p.d3bc+=n(row.comp); p.d3s+=n(row.sales); p.d3c+=n(row.comp); }
+    });
+  });
+
+  return map;
+}
+
+function individual2D(p,r){
+  return p.d2s - (p.d2s*r.d2i/100) - (p.d2c*r.m2);
+}
+
+function individual3D(p,r){
+  return p.d3s - (p.d3s*r.d3i/100) - (p.d3c*r.m3);
+}
+
+function individualResult(p,r){
+  return individual2D(p,r) + individual3D(p,r);
+}
+
+function applyPrevDebt(currentAmt, prevDebt){
+  const cur=n(currentAmt);
+  const debt=Math.abs(n(prevDebt));
+  if(!debt)return cur;
+  return cur + debt;
+}
+
+function formatPrevDebtFormula(currentAmt, prevDebt){
+  const cur=n(currentAmt);
+  const debt=Math.abs(n(prevDebt));
+  if(!debt)return '';
+  const finalAmt=applyPrevDebt(cur,debt);
+  return `တွက်နည်း: ${fmt(cur)} + ${fmt(debt)} = ${fmt(finalAmt)}`;
+}
+
+function getDay1PrevDebtTotal(){
+  const openings=dayData(getWeekFirstDayKey()).openingByPerson||{};
+  return Object.values(openings).reduce((sum,val)=>sum+Math.abs(n(val)),0);
+}
+
+function getDayChaiBreakdown(d){
+  const r=db.rates;
+  const regularMap=collectPeople(d);
+  const chaiMap=collectChaiPeople(d);
+  const data=dayData(d);
+  const chaiStatuses=data.chaiStatus||(data.chaiStatus={});
+
+  const linkedByKey=new Map();
+  const newOnlyProfit=[];
+  const newOnlyLoss=[];
+
+  chaiMap.forEach((cp,key)=>{
+    const cRes=chaiIndividualCalc(cp,r).result;
+    if(regularMap.has(key)){
+      linkedByKey.set(key,cRes);
+    }else if(cRes>0){
+      newOnlyProfit.push({key,name:cp.name,amount:cRes,signed:cRes});
+    }else if(cRes<0){
+      const status=chaiStatuses[key]||'';
+      newOnlyLoss.push({key,name:cp.name,amount:Math.abs(cRes),signed:cRes,status});
+    }
+  });
+
+  const newProfitTotal=newOnlyProfit.reduce((s,x)=>s+x.amount,0);
+  const newLossYuTotal=newOnlyLoss.filter(x=>x.status==='ယူ').reduce((s,x)=>s+x.amount,0);
+  const newLossSaitTotal=newOnlyLoss.filter(x=>x.status==='စိုက်').reduce((s,x)=>s+x.amount,0);
+
+  return {
+    linkedByKey,
+    newOnlyProfit,
+    newOnlyLoss,
+    newProfitTotal,
+    newLossYuTotal,
+    newLossSaitTotal,
+    hasChai:chaiMap.size>0
+  };
+}
+
+function getCarriedChaiOnlyPeople(targetDay){
+  const r=db.rates;
+  const byKey=new Map();
+  const activeNums=getActiveDaysList().map(x=>x.dayNum);
+
+  for(const d of activeNums){
+    if(d>targetDay)break;
+    const regularMap=collectPeople(d);
+    const chaiMap=collectChaiPeople(d);
+    const data=dayData(d);
+    const chaiStatuses=data.chaiStatus||(data.chaiStatus={});
+
+    chaiMap.forEach((cp,key)=>{
+      if(regularMap.has(key))return;
+      const cRes=chaiIndividualCalc(cp,r).result;
+      if(!cRes)return;
+
+      const st=chaiStatuses[key]||'';
+      if(d===targetDay){
+        byKey.set(key,{
+          key,
+          name:cp.name,
+          day:d,
+          isCarry:false,
+          signed:cRes,
+          amount:Math.abs(cRes),
+          status:cRes>0?'ရ':st
+        });
+      }else{
+        byKey.set(key,{
+          key,
+          name:cp.name,
+          day:d,
+          isCarry:true,
+          signed:cRes,
+          amount:Math.abs(cRes),
+          status:cRes>0?'ရ':(st||'စိုက်')
+        });
+      }
+    });
+  }
+
+  return [...byKey.values()];
+}
+
+function getPersonLedger(targetDay){
+  let r=db.rates;
+  let balances=new Map();
+  let names=new Map();
+  let resultByDay=new Map();
+  let day1Openings=dayData(getWeekFirstDayKey(targetDay)).openingByPerson||{};
+  const activeNums=getActiveDaysList().map(x=>x.dayNum);
+
+  for(const d of activeNums){
+    if(d>targetDay)break;
+    let people=collectPeople(d);
+    let chaiInfo=getDayChaiBreakdown(d);
+    let data=dayData(d);
+    let statuses=data.personStatus||{};
+
+    let keys=new Set([
+      ...balances.keys(),
+      ...people.keys(),
+      ...Object.keys(day1Openings).map(k=>nameKey(k))
+    ]);
+
+    let dailyRows=new Map();
+
+    keys.forEach(key=>{
+      let p=people.get(key)||{
+        name:names.get(key)||key,
+        d2as:0,d2ac:0,d2bs:0,d2bc:0,d2s:0,d2c:0,
+        d3as:0,d3ac:0,d3bs:0,d3bc:0,d3s:0,d3c:0
+      };
+
+      names.set(key,p.name);
+
+      let baseToday=individualResult(p,r);
+      let chaiLinked=chaiInfo.linkedByKey.get(key)||0;
+      let todayResult=baseToday+chaiLinked;
+      let status=statuses[key]||'';
+
+      if(d===getWeekFirstDayKey(targetDay)){
+        let prevDebt=Math.abs(n(day1Openings[key]));
+        let finalBalance=applyPrevDebt(todayResult,prevDebt);
+        if(finalBalance>=0&&status){
+          delete statuses[key];
+          status='';
+        }
+        let carryBalance=(finalBalance<0&&status==='ယူ')?0:finalBalance;
+        balances.set(key,carryBalance);
+        dailyRows.set(key,{
+          ...p,
+          key,
+          previous:0,
+          prevDebt,
+          baseToday,
+          chaiLinked,
+          todayResult,
+          total:finalBalance,
+          carryTotal:carryBalance,
+          status
+        });
+      }else{
+        // Carry the immediately previous day's closing balance forward.
+        // Do not keep reusing Day 1's closing balance on Day 3, Day 4, etc.
+        let prevCarry=balances.get(key)||0;
+        let finalBalance=prevCarry+todayResult;
+        if(finalBalance>=0&&status){
+          delete statuses[key];
+          status='';
+        }
+        let carryBalance=(finalBalance<0&&status==='ယူ')?0:finalBalance;
+        balances.set(key,carryBalance);
+        dailyRows.set(key,{
+          ...p,
+          key,
+          previous:prevCarry,
+          prevDebt:0,
+          baseToday,
+          chaiLinked,
+          todayResult,
+          total:finalBalance,
+          carryTotal:carryBalance,
+          status
+        });
+      }
+    });
+
+    resultByDay.set(d,dailyRows);
+  }
+
+  return resultByDay.get(targetDay)||new Map();
+}
+
+function peoplePage(){
+  let r=db.rates;
+  let data=dayData();
+  let today=collectPeople(selectedDay);
+  let chaiMap=collectChaiPeople(selectedDay);
+  let chaiList=getCarriedChaiOnlyPeople(selectedDay);
+  let ledger=getPersonLedger(selectedDay);
+  let statuses=data.personStatus||(data.personStatus={});
+  let firstKey=getWeekFirstDayKey(selectedDay);
+  let openings=dayData(firstKey).openingByPerson||(dayData(firstKey).openingByPerson={});
+
+  let keys=new Set([
+    ...today.keys(),
+    ...ledger.keys(),
+    ...Object.keys(openings).map(k=>nameKey(k))
+  ]);
+
+  let rows=[...keys].map(key=>{
+    let p=today.get(key)||ledger.get(key)||{name:key,d2as:0,d2ac:0,d2bs:0,d2bc:0,d2s:0,d2c:0,d3as:0,d3ac:0,d3bs:0,d3bc:0,d3s:0,d3c:0};
+    let x=ledger.get(key)||{name:p.name,key,previous:0,prevDebt:0,baseToday:0,chaiLinked:0,todayResult:0,total:0,carryTotal:0,status:''};
+    let d2PctAmt=p.d2s*r.d2i/100;
+    let d2AfterPct=p.d2s-d2PctAmt;
+    let d2CompAmt=p.d2c*r.m2;
+    let d2=d2AfterPct-d2CompAmt;
+
+    let d3PctAmt=p.d3s*r.d3i/100;
+    let d3AfterPct=p.d3s-d3PctAmt;
+    let d3CompAmt=p.d3c*r.m3;
+    let d3=d3AfterPct-d3CompAmt;
+
+    let cp=chaiMap.get(key)||null;
+    let chaiCalc=cp?chaiIndividualCalc(cp,r):null;
+
+    let openingVal=Math.abs(n(openings[key]));
+    let baseNow=(selectedDay===firstKey)?x.todayResult:x.total;
+    let finalAfterOpening=(selectedDay===firstKey)?applyPrevDebt(baseNow,openingVal):x.total;
+    if(finalAfterOpening>=0&&statuses[key]){
+      delete statuses[key];
+    }
+    return {
+      ...p,...x,
+      d2,d2PctAmt,d2AfterPct,d2CompAmt,
+      d3,d3PctAmt,d3AfterPct,d3CompAmt,
+      chaiCalc,
+      key,opening:openingVal,baseNow,total:finalAfterOpening,status:statuses[key]||''
+    };
+  });
+
+  return heading(
+    'တစ်ဦးချင်းစာရင်း',
+    `A / B ခွဲပြပြီး အဆင့်ဆင့်တွက်ချက်မှု — 2D: ရောင်းအား − ${r.d2i}% − (အလျော် × ${r.m2}) | 3D: ရောင်းအား − ${r.d3i}% − (အလျော် × ${r.m3})`
+  )+`
+  <section class="panel">
+    <h3>တစ်ဦးချင်းအချုပ် <span class="pill">${rows.length}</span></h3>
+    ${rows.length?rows.map(p=>{
+      const opId='op_'+p.key.replace(/[^a-zA-Z0-9_-]/g,'_');
+      const totId='tot_'+p.key.replace(/[^a-zA-Z0-9_-]/g,'_');
+      const opNoteId='opnote_'+p.key.replace(/[^a-zA-Z0-9_-]/g,'_');
+      const formulaText=(selectedDay===firstKey)?formatPrevDebtFormula(p.baseNow,p.opening):'';
+      const afterOpenText=(selectedDay===firstKey && p.opening>0)?` (${fmt(p.todayResult)} + ${fmt(p.opening)})`:'';
+      const has2D=(p.d2s>0||p.d2c>0);
+      const has3D=(p.d3s>0||p.d3c>0);
+      return `
+      <section class="p-card" data-person-card="${esc(p.key)}" data-base-now="${p.baseNow}">
+        <div class="p-card-head">
+          <div class="txt-name" style="font-size:19px">${esc(p.name)}</div>
+          <span class="pill">စာရင်းချုပ်</span>
+        </div>
+        ${selectedDay===firstKey?`
+          <div class="field">
+            <label for="${opId}">ယခင်အပတ်လက်ကျန်ကြွေး (ရရန်ငွေ · Day 1)</label>
+            <input id="${opId}" type="number" min="0" inputmode="numeric" data-opening-person="${esc(p.key)}" value="${p.opening||''}" placeholder="ဥပမာ 20000" ${isAdmin()?'':'disabled'}>
+            <small id="${opNoteId}" class="muted">${p.opening?`ယခင်အပတ်လက်ကျန်ကြွေး (ရရန်): +${fmt(p.opening)} · ${formulaText}`:''}</small>
+          </div>
+        `:`<div class="muted" style="margin:6px 0">Day 1 လက်ကျန်ကြွေးရလဒ် (ဆက်သယ်): <strong>${fmt(p.previous)}</strong></div>`}
+
+        ${(has2D||(!has2D&&!has3D&&!p.chaiCalc))?renderReceiptBlock({
+          rowALabel:'2D A', rowASales:p.d2as, rowAComp:p.d2ac,
+          rowBLabel:'2D B', rowBSales:p.d2bs, rowBComp:p.d2bc,
+          totalSales:p.d2s, totalComp:p.d2c,
+          ratePct:r.d2i, pctAmt:p.d2PctAmt, afterPct:p.d2AfterPct,
+          mult:r.m2, compResult:p.d2CompAmt,
+          resultLabel:'2D ရလဒ်', resultVal:p.d2
+        }):''}
+
+        ${has3D?renderReceiptBlock({
+          rowALabel:'3D A', rowASales:p.d3as, rowAComp:p.d3ac,
+          rowBLabel:'3D B', rowBSales:p.d3bs, rowBComp:p.d3bc,
+          totalSales:p.d3s, totalComp:p.d3c,
+          ratePct:r.d3i, pctAmt:p.d3PctAmt, afterPct:p.d3AfterPct,
+          mult:r.m3, compResult:p.d3CompAmt,
+          resultLabel:'3D ရလဒ်', resultVal:p.d3
+        }):''}
+
+        ${p.chaiCalc?renderReceiptBlock({
+          title:'ချဲကြီး ချိတ်ဆက်စာရင်း',
+          totalSales:p.chaiCalc.sales, totalComp:p.chaiCalc.comp,
+          ratePct:p.chaiCalc.rateI, pctAmt:p.chaiCalc.pctAmt, afterPct:p.chaiCalc.afterPct,
+          mult:null, compResult:p.chaiCalc.compAmt,
+          resultLabel:'ချဲကြီး ရလဒ်', resultVal:p.chaiCalc.result
+        }):''}
+
+        <div class="line"><span>ယနေ့ရလဒ် (2D + 3D + ချဲကြီး)</span><strong class="${p.todayResult>=0?'txt-profit':'txt-loss'}">${fmt(p.todayResult)}</strong></div>
+        <div class="line"><span>လ/က (ဆက်သယ်)</span><strong class="${p.previous>=0?'txt-profit':'txt-loss'}">${fmt(p.previous)}</strong></div>
+        <div class="line total"><span>နောက်ဆုံးလက်ကျန်${esc(afterOpenText)}</span><strong id="${totId}" class="${p.total>=0?'txt-profit':'txt-loss'}">${fmt(p.total)}</strong></div>
+        <div data-status-area="${esc(p.key)}">
+          ${p.total<0?`
+            <div class="btnrow" style="margin-top:10px">
+              <button type="button" class="btn choice-btn ${p.status==='ယူ'?'':'alt'}" data-status="${esc(p.key)}:ယူ">ယူ</button>
+              <button type="button" class="btn choice-btn ${p.status==='စိုက်'?'':'alt'}" data-status="${esc(p.key)}:စိုက်">စိုက်</button>
+            </div>
+            <div class="muted" style="margin-top:7px">သတ်မှတ်ချက် — ${p.status||'မရွေးရသေးပါ'}</div>
+          `:`<div class="muted" style="margin-top:8px">${p.total>0?'အမြတ်ရသူဖြစ်သောကြောင့် ယူ / စိုက် မရွေးရပါ။':'နောက်ဆုံးလက်ကျန် 0 ဖြစ်သောကြောင့် ယူ / စိုက် မရွေးရပါ။'}</div>`}
+        </div>
+      </section>
+    `;}).join(''):'<div class="empty">စာရင်းမရှိသေးပါ။</div>'}
+  </section>
+  <section class="panel">
+    <h3>ချဲကြီးသီးသန့် အမည်များ (ပုံမှန် 2D/3D ထဲ မထည့်ပါ)</h3>
+    ${chaiList.length?chaiList.map(x=>{
+      if(x.signed>0){
+        return `<div class="line"><span><strong class="txt-name">${esc(x.name)}</strong> <span class="pill">${x.isCarry?`Day ${x.day} ဆက်သယ် · ရ`:'ချဲကြီး အမြတ် → ရ'}</span></span><strong class="txt-profit">+${fmt(x.amount)}</strong></div>`;
+      }
+      return `
+        <section class="p-card">
+          <div class="line" style="border:0;padding:0"><span><strong class="txt-name">${esc(x.name)}</strong> <span class="pill">${x.isCarry?`Day ${x.day} ဆက်သယ် · ${x.status}`:'ချဲကြီး အရှုံး'}</span></span><strong class="txt-loss">-${fmt(x.amount)}</strong></div>
+          ${x.isCarry?`<div class="muted" style="margin-top:5px">သတ်မှတ်ချက် — ${x.status} (ဆက်သယ်)</div>`:`
+            <div class="btnrow" style="margin-top:8px">
+              <button type="button" class="btn choice-btn ${x.status==='ယူ'?'':'alt'}" data-chai-status="${esc(x.key)}:ယူ">ယူ</button>
+              <button type="button" class="btn choice-btn ${x.status==='စိုက်'?'':'alt'}" data-chai-status="${esc(x.key)}:စိုက်">စိုက်</button>
+            </div>
+            <div class="muted" style="margin-top:5px">သတ်မှတ်ချက် — ${x.status||'မရွေးရသေးပါ'}</div>
+          `}
+        </section>
+      `;
+    }).join(''):'<div class="empty">ချဲကြီးသီးသန့် အမည်သစ် မရှိပါ။</div>'}
+  </section>`;
+}
+
+function dailyPage(){
+  let d2=calculation('2d'),d3=calculation('3d'),r=db.rates,people=collectPeople(selectedDay);
+  let statuses=dayData().personStatus||{},yu=0,sait=0,rFinal=0;
+  const activeNums=getActiveDaysList().map(x=>x.dayNum);
+  // D running balance: each day's D result carries forward to the next day.
+  let dRunningBalance=0;
+  for(const day of activeNums){if(day>selectedDay)break;dRunningBalance+=calculation('2d',day).result;}
+  let d3RunningBalance=0;
+  for(const day of activeNums){if(day>selectedDay)break;d3RunningBalance+=calculation('3d',day).result;}
+
+  let chaiDTotal=0,chaiPTotal=0,hasAnyChai=false;
+  let carriedChaiProfit=0,carriedChaiSait=0,carriedChaiYu=0;
+
+  for(const day of activeNums){
+    if(day>selectedDay)break;
+    let pmap=collectPeople(day),smap=dayData(day).personStatus||{},pledger=getPersonLedger(day);
+    pmap.forEach((p,k)=>{
+      let row=pledger.get(k);
+      let finalBal=row ? row.total : individualResult(p,r);
+      if(smap[k]==='ယူ'&&finalBal<0)yu+=Math.abs(finalBal);
+    });
+    let cInfo=getDayChaiBreakdown(day);
+    yu+=cInfo.newLossYuTotal;
+
+    let cSum=chaiSummaryCalc(day);
+    if(cSum.hasChai){
+      hasAnyChai=true;
+      chaiDTotal+=cSum.chaiD;
+      chaiPTotal+=cSum.chaiP;
+    }
+
+    if(day<selectedDay){
+      cInfo.newOnlyProfit.forEach(x=>{ carriedChaiProfit+=x.amount; });
+      cInfo.newOnlyLoss.forEach(x=>{
+        if(x.status==='စိုက်')carriedChaiSait+=x.amount;
+        if(x.status==='ယူ')carriedChaiYu+=x.amount;
+      });
+    }
+  }
+
+  const currentLedger=getPersonLedger(selectedDay);
+  const chaiInfo=getDayChaiBreakdown(selectedDay);
+
+  currentLedger.forEach((row)=>{
+    if(row.total>0)rFinal+=row.total;
+  });
+  rFinal+=chaiInfo.newProfitTotal + carriedChaiProfit;
+
+  people.forEach((p,k)=>{
+    let row=currentLedger.get(k);
+    let finalBal=row ? row.total : individualResult(p,r);
+    if(statuses[k]==='စိုက်'&&finalBal<0)sait+=Math.abs(finalBal);
+  });
+  sait+=chaiInfo.newLossSaitTotal + carriedChaiSait;
+
+  let right=[
+    ['ရ',rFinal,'txt-profit'],
+    ['D အရှုံး (လက်ကျန်)',dRunningBalance<0?Math.abs(dRunningBalance):0,'txt-loss'],
+    ['3D အရှုံး (လက်ကျန်)',d3RunningBalance<0?Math.abs(d3RunningBalance):0,'txt-loss'],
+    ['ချဲကြီး D အရှုံး',hasAnyChai&&chaiDTotal<0?Math.abs(chaiDTotal):0,'txt-loss']
+  ];
+
+  let p2Total=0,p3Total=0;
+  for(const day of activeNums){
+    if(day>selectedDay)break;
+    p2Total+=calculation('2d',day).pResult;
+    p3Total+=calculation('3d',day).pResult;
+  }
+
+  const firstKey=getWeekFirstDayKey();
+  const prevDebtDay1=getDay1PrevDebtTotal();
+
+  let left=[
+    ['D အမြတ် (လက်ကျန်)',dRunningBalance>0?dRunningBalance:0,'txt-profit'],
+    ['3D အမြတ် (လက်ကျန်)',d3RunningBalance>0?d3RunningBalance:0,'txt-profit'],
+    ['ယခင်အပတ်လက်ကျန်ကြွေး',prevDebtDay1,'txt-loss'],
+    ['စိုက်',sait,'txt-loss'],
+    ['ယူ (စုစုပေါင်း)',yu,'txt-profit'],
+    ['2D P ('+r.d2p+'%) — စုစုပေါင်း',p2Total,'txt-profit'],
+    ['3D P ('+r.d3p+'%) — စုစုပေါင်း',p3Total,'txt-profit'],
+    ['ချဲကြီး D အမြတ်',hasAnyChai&&chaiDTotal>0?chaiDTotal:0,'txt-profit'],
+    ['ချဲကြီး P ('+r.plushP+'%) — စုစုပေါင်း',hasAnyChai?chaiPTotal:0,'txt-profit']
+  ];
+
+  const leftTotal=left.reduce((sum,x)=>sum+n(x[1]),0);
+  const rightTotal=right.reduce((sum,x)=>sum+n(x[1]),0);
+  const difference=rightTotal-leftTotal;
+  const compareLabel=difference>0?'ပိုငွေ':difference<0?'လိုငွေ':'ညီမျှ';
+  const compareValue=Math.abs(difference);
+
+  const ledger=(items)=>items.map(x=>`<div class="line"><span>${esc(x[0])}</span><strong class="${x[2]||''}">${fmt(x[1])}</strong></div>`).join('');
+
+  return heading('Daily အချုပ်','ဘယ်ဘက်နှင့် ညာဘက်စာရင်းအောက်ရှိ ပမာဏအားလုံးကို သီးခြားပေါင်းပြီး ကွာဟချက်ကို အလိုအလျောက်ပြထားသည်။')+
+  `<section class="panel">
+    <h3>နေ့စဉ်အချုပ်စာရင်း</h3>
+    <div class="grid" style="grid-template-columns:1fr 1fr;gap:9px;align-items:start">
+      <div style="border:1px solid #dbe4ef;border-radius:13px;padding:10px;background:#fafcff">
+        <div style="font-weight:900;color:var(--navy);text-align:center;margin-bottom:7px;font-size:13.5px">ငွေပေးရန် (ဘယ်)</div>
+        ${ledger(left)}
+        <div class="line total"><span>ဘယ်ဘက် စုစုပေါင်း</span><strong>${fmt(leftTotal)}</strong></div>
+      </div>
+      <div style="border:1px solid #dbe4ef;border-radius:13px;padding:10px;background:#fafcff">
+        <div style="font-weight:900;color:var(--navy);text-align:center;margin-bottom:7px;font-size:13.5px">ငွေရရန် (ညာ)</div>
+        ${ledger(right)}
+        <div class="line total"><span>ညာဘက် စုစုပေါင်း</span><strong>${fmt(rightTotal)}</strong></div>
+      </div>
+    </div>
+    <section class="compare-box">
+      <div class="lbl">ဘယ် / ညာ နှိုင်းယှဉ်ချက်</div>
+      <div class="val">${fmt(compareValue)}</div>
+      <div class="st">${compareLabel}</div>
+      <div class="sub">ညာဘက် − ဘယ်ဘက် = ${fmt(difference)}</div>
+    </section>
+    <div class="notice" style="margin-top:14px">
+      <strong>ချဲကြီး အရင်းအမြစ် စစ်ဆေးရန်:</strong><br>
+      · ရ ဘက်ထဲ ထပ်ပေါင်းသော ချဲကြီးအမည်သစ်များ: ${chaiInfo.newOnlyProfit.length?chaiInfo.newOnlyProfit.map(x=>`${esc(x.name)} (+${fmt(x.amount)})`).join(', '):'မရှိပါ'} (ဆက်သယ် ရ: +${fmt(carriedChaiProfit)})<br>
+      · ယူ/စိုက် ထဲ ထပ်ပေါင်းသော ချဲကြီးအမည်သစ်များ: ${chaiInfo.newOnlyLoss.length?chaiInfo.newOnlyLoss.map(x=>`${esc(x.name)} (-${fmt(x.amount)} · ${x.status||'မရွေးရသေး'})`).join(', '):'မရှိပါ'} (ဆက်သယ် စိုက်: ${fmt(carriedChaiSait)} · ဆက်သယ် ယူ: ${fmt(carriedChaiYu)})
+    </div>
+    <button class="btn alt full" data-page="people" style="margin-top:12px">တစ်ဦးချင်းစာရင်းသို့ သွားရန်</button>
+  </section>`;
+}
+
+function loginPage(){
+  const s=db.sync||{};
+  return `<div class="auth-shell"><section class="auth-card">
+    <div class="auth-top"><strong>OG စာရင်း Login</strong><span class="pill enabled">Secure Login</span></div>
+    <p class="muted">Admin / Owner နှင့် Staff 1 တို့ ကိုယ်ပိုင် Gmail နှင့် Password ဖြင့် ဝင်ရောက်ပါ။</p>
+    <div class="auth-note">ပထမဆုံးအသုံးပြုရာတွင် Firebase Console → Authentication → Sign-in method မှ Email/Password ကို Enable လုပ်ပြီး Admin နှင့် Staff 1 အတွက် User Account နှစ်ခု ဖန်တီးထားပါ။</div>
+    <form id="firebaseLoginForm">
+      <div class="field"><label>Gmail / Email</label><input name="email" type="email" required autocomplete="username" placeholder="name@gmail.com"></div>
+      <div class="field"><label>Password</label><input name="password" type="password" required autocomplete="current-password" placeholder="Password"></div>
+      <div class="auth-error" id="loginError"></div>
+      <button class="btn full" type="submit" id="loginSubmitBtn">Login ဝင်မည်</button>
+    </form>
+    <details style="margin-top:18px">
+      <summary style="font-weight:800;color:var(--navy);cursor:pointer">ပထမဆုံး Firebase Config သတ်မှတ်ရန်</summary>
+      <form id="firstConfigForm" style="margin-top:12px">
+        <div class="field"><label>Firebase Web API Key</label><input name="apiKey" required value="${esc(s.apiKey||'')}" placeholder="AIzaSy..."></div>
+        <div class="field"><label>Realtime Database URL</label><input name="databaseUrl" type="url" required value="${esc(s.databaseUrl||'')}" placeholder="https://...firebasedatabase.app"></div>
+        <div class="field"><label>Admin Gmail</label><input name="adminEmail" type="email" required value="${esc(s.adminEmail||DEFAULT_ADMIN_EMAIL)}"></div>
+        <div class="field"><label>Staff 1 Gmail</label><input name="staffEmail" type="email" required value="${esc(s.staffEmail||DEFAULT_STAFF_EMAIL)}"></div>
+        <button class="btn alt full" type="submit">Firebase Config သိမ်းမည်</button>
+      </form>
+    </details>
+    <p class="muted" style="margin-top:14px">Password ကို App ထဲတွင် မသိမ်းပါ။ Firebase မှ Login Token ကိုသာ သိမ်းထားမည်။</p>
+  </section></div>`;
+}
+function bindLoginPage(){
+  const cf=$('#firstConfigForm');
+  if(cf)cf.onsubmit=e=>{
+    e.preventDefault();const f=new FormData(cf);
+    db.sync={...db.sync,apiKey:String(f.get('apiKey')||'').trim(),databaseUrl:String(f.get('databaseUrl')||'').trim(),
+      adminEmail:normalizedEmail(f.get('adminEmail')),staffEmail:normalizedEmail(f.get('staffEmail'))};
+    save({skipAutoSync:true});alert('Firebase Config သိမ်းပြီးပါပြီ။ အောက်တွင် Gmail / Password ဖြင့် Login ဝင်ပါ။');render();
+  };
+  const lf=$('#firebaseLoginForm');
+  if(lf)lf.onsubmit=async e=>{
+    e.preventDefault();const f=new FormData(lf),btn=$('#loginSubmitBtn'),err=$('#loginError');
+    if(btn){btn.disabled=true;btn.textContent='Login ဝင်နေသည်...';}if(err)err.textContent='';
+    try{const role=await firebaseLogin(String(f.get('email')||''),String(f.get('password')||''));alert(`${role} အဖြစ် Login ဝင်ပြီးပါပြီ။`);current='home';render();}
+    catch(ex){if(err)err.textContent=ex.message||'Login မအောင်မြင်ပါ။';if(btn){btn.disabled=false;btn.textContent='Login ဝင်မည်';}}
+  };
+}
+
+function syncPage(){
+  const s=db.sync||{};
+  const onlineNow=isOnline();
+  const enabledNow=Boolean(s.autoSync && hasFirebaseConfig());
+  return heading('Online Sync (Firebase)','Staff ဘက်က Offline စာရင်းများကို Admin ဘက်က Online ကြည့်နိုင်ရန် ချိတ်ဆက်သည့်စနစ်။')+
+  `<section class="panel">
+    <h3>လက်ရှိ အခြေအနေ <span class="pill ${enabledNow?'enabled':'disabled'}">${enabledNow?'Enabled':'Configured / Standby'}</span></h3>
+    <div class="line"><span>Role</span><strong>${esc(db.role)}</strong></div>
+    <div class="line"><span>Account ID</span><strong>${db.role==='Staff 1'?'staff_1':'Admin'}</strong></div>
+    <div class="line"><span>Internet</span><strong class="${onlineNow?'txt-profit':'txt-loss'}">${onlineNow?'Online':'Offline'}</strong></div>
+    <div class="line"><span>နောက်ဆုံး Sync</span><strong>${esc(s.lastSyncAt||'မလုပ်ရသေးပါ')}</strong></div>
+    ${syncState.detail?`<div class="muted" style="margin:8px 0 12px">${esc(syncState.detail)}</div>`:''}
+    <div class="btnrow">
+      <button type="button" class="btn green" id="pushSyncBtn">Cloud သို့ Sync တင်မည်</button>
+      ${db.role==='Admin / Owner'?'<button type="button" class="btn gold" id="pullSyncBtn">Staff 1 စာရင်း Cloud မှ ဆွဲယူမည်</button>':'<button type="button" class="btn gold" disabled>Staff 1 စာရင်းကို Admin မှသာ ဆွဲယူနိုင်သည်</button>'}
+    </div>
+  </section>
+  <section class="panel">
+    <h3>Firebase Config ချိန်ညှိရန်</h3>
+    <div class="notice" style="margin-bottom:12px">
+      Firebase Console တွင် Authentication Email/Password ဖွင့်ပြီး Admin/Staff Gmail များကို သတ်မှတ်ပါ။ Realtime Database URL ကိုလည်း ထည့်ပါ။ (ဥပမာ <code style="word-break:break-all">https://your-project-default-rtdb.asia-southeast1.firebasedatabase.app</code>)
+    </div>
+    <form id="syncConfigForm">
+      <div class="status-badge">✓</div>
+      <label class="check-row" for="autoSyncCheck">
+        <input type="checkbox" id="autoSyncCheck" name="autoSync" ${s.autoSync?'checked':''}>
+        <span>စာရင်းသွင်းတိုင်း အလိုအလျောက် Sync တင်မည်</span>
+      </label>
+<div class="field">
+        <label for="apiKeyInp">Firebase API Key</label>
+        <input id="apiKeyInp" name="apiKey" type="text" autocomplete="off" value="${esc(s.apiKey||'')}" placeholder="AIzaSy...">
+      </div>
+      <div class="field">
+        <label for="adminEmailInp">Admin Gmail</label>
+        <input id="adminEmailInp" name="adminEmail" type="email" autocomplete="off" value="${esc(s.adminEmail||DEFAULT_ADMIN_EMAIL)}" required>
+      </div>
+      <div class="field">
+        <label for="staffEmailInp">Staff 1 Gmail</label>
+        <input id="staffEmailInp" name="staffEmail" type="email" autocomplete="off" value="${esc(s.staffEmail||DEFAULT_STAFF_EMAIL)}" required>
+      </div>
+      <div class="field">
+        <label for="dbUrlInp">Firebase Database URL</label>
+        <input id="dbUrlInp" name="databaseUrl" type="url" autocomplete="off" value="${esc(s.databaseUrl||'')}" placeholder="https://...-default-rtdb.firebaseio.com">
+      </div>
+      <div class="field">
+        <label for="projectIdInp">Firebase Project ID</label>
+        <input id="projectIdInp" name="projectId" type="text" autocomplete="off" value="${esc(s.projectId||'')}" placeholder="my-project-id">
+      </div>
+      <div class="field">
+        <label for="authDomainInp">Firebase Auth Domain (optional)</label>
+        <input id="authDomainInp" name="authDomain" type="text" autocomplete="off" value="${esc(s.authDomain||'')}" placeholder="my-project-id.firebaseapp.com">
+      </div>
+      <div class="field">
+        <label for="appIdInp">Firebase App ID (optional)</label>
+        <input id="appIdInp" name="appId" type="text" autocomplete="off" value="${esc(s.appId||'')}" placeholder="1:123456789:web:abcdef">
+      </div>
+      <button type="submit" class="btn full">Cloud Config သိမ်းမည်</button>
+    </form>
+  </section>`;
+}
+
+function home(){
+  return heading('ပင်မ','OG စာရင်း Offline + Online Sync စနစ် · လက်ရှိ Role: '+db.role)+daySelect()+
+  `<section class="panel">
+    <h3>စာရင်းသွင်းရန် / ကြည့်ရန်</h3>
+    <div class="menu-grid">
+      <button class="menu-btn accent" data-page="2da">2D A (မနက်)</button>
+      <button class="menu-btn accent" data-page="2db">2D B (ညနေ)</button>
+      <button class="menu-btn accent" data-page="3da">3D A (မနက်)</button>
+      <button class="menu-btn accent" data-page="3db">3D B (ညနေ)</button>
+      <button class="menu-btn" data-page="d">D စာရင်း</button>
+      <button class="menu-btn" data-page="3d">3D စာရင်း</button>
+      <button class="menu-btn" data-page="3d_people">3D တစ်ဦးချင်း</button>
+      <button class="menu-btn gold-card" data-page="chai">ချဲကြီး</button>
+      <button class="menu-btn gold-card" data-page="chai_people">ချဲကြီး တစ်ဦးချင်းစာရင်းချုပ်</button>
+      <button class="menu-btn gold-card" data-page="chai_d">ချဲကြီး D</button>
+      <button class="menu-btn" style="grid-column:span 2" data-page="people">တစ်ဦးချင်းစာရင်း</button>
+      <button class="menu-btn" style="grid-column:span 2" data-page="daily">Daily အချုပ်</button>
+    </div>
+  </section>`;
+}
+
+function settings(){
+  let labels={
+    d2all:'2D စုစုပေါင်း %',d2i:'2D တစ်ဦးချင်း %',d2p:'2D P %',
+    d3all:'3D စုစုပေါင်း %',d3i:'3D တစ်ဦးချင်း %',d3p:'3D P %',
+    m2:'2D အလျော်မြှောက်ကိန်း',m3:'3D အလျော်မြှောက်ကိန်း',
+    plushAll:'ချဲကြီး D စုစုပေါင်း %',plushI:'ချဲကြီး တစ်ဦးချင်း %',plushP:'ချဲကြီး P %'
+  };
+  return heading('နှုန်းထားများ','တွက်ချက်မှုနှုန်းထားများကို ပြောင်းလဲသိမ်းဆည်းနိုင်သည်။')+
+  `<section class="panel">
+    <form id="ratesForm">
+      ${Object.entries(labels).map(([k,v])=>`<div class="field">
+        <label>${v}</label>
+        <input name="${k}" type="number" step=".01" value="${db.rates[k]}" ${isAdmin()?'':'disabled'}>
+      </div>`).join('')}
+      ${isAdmin()?'<button class="btn full">နှုန်းထားသိမ်းမည်</button>':'<div class="notice">Staff 1 အနေဖြင့် နှုန်းထားပြောင်းလဲခွင့် မရှိပါ။</div>'}
+    </form>
+  </section>`;
+}
+
+function backup(){
+  return heading('Backup / CSV Export','ဒီဖုန်းထဲရှိ စာရင်းများကို JSON Backup သိမ်းဆည်းခြင်းနှင့် CSV ဖိုင်ထုတ်ယူခြင်း ပြုလုပ်နိုင်သည်။')+
+  `<section class="panel">
+    <h3>CSV Export</h3>
+    <button class="btn green full" id="exportCsv">CSV ဖိုင်ထုတ်ယူမည် (.csv)</button>
+  </section>
+  <section class="panel">
+    <h3>JSON Backup & Restore</h3>
+    <button class="btn full" id="exportJson">JSON Backup ထုတ်မည် (.json)</button>
+    ${isAdmin()?`
+      <div class="field" style="margin-top:12px">
+        <label>JSON ဖိုင်ပြန်သွင်းရန်</label>
+        <input id="restoreFile" type="file" accept=".json,application/json">
+      </div>
+      <button class="btn alt full" id="restoreJson">Restore လုပ်မည်</button>
+      <div style="margin-top:16px;padding-top:12px;border-top:1px dashed var(--line)">
+        <button class="btn red full" id="resetAll">စာရင်းအားလုံး အပြီးဖျက်မည်</button>
+      </div>
+    `:`<div class="notice" style="margin-top:12px">Staff 1 အနေဖြင့် JSON Restore နှင့် Reset လုပ်ဆောင်ခွင့် မရှိပါ။</div>`}
+  </section>`;
+}
+
+function buildCsvContent(){
+  const BOM='﻿';
+  let lines=['Section,Day,Type,Name,Sales,Compensation,Today_Result,Previous_LaKa,Final_Balance,Status'];
+  getActiveDaysList().forEach(item=>{const d=item.dayNum;const dtStr=item.date;
+    let e=dayData(d).entries;
+    ['2da','2db','3da','3db'].forEach(t=>{
+      (e[t]||[]).forEach(row=>{
+        lines.push(`LEDGER,Day ${d} (${dtStr}),${t.toUpperCase()},"${String(row.name||'').replace(/"/g,'""')}",${n(row.sales)},${n(row.comp)},,,,-`);
+      });
+    });
+    getMergedChaiRowsForDay(d).forEach(row=>{
+      lines.push(`CHAI,Day ${d} (${dtStr}),CHAI,"${String(row.name||'').replace(/"/g,'""')}",${n(row.sales)},${n(row.comp)},,,,-`);
+    });
+    let ledger=getPersonLedger(d);
+    ledger.forEach(p=>{
+      lines.push(`PERSON,Day ${d} (${dtStr}),ALL,"${String(p.name||'').replace(/"/g,'""')}",${p.d2s+p.d3s},${p.d2c+p.d3c},${Math.round(p.todayResult)},${Math.round(p.previous)},${Math.round(p.total)},"${p.status||'-'}"`);
+    });
+  });
+  return BOM+lines.join('\n');
+}
+
+function downloadFile(content,name,type){
+  try{
+    let blob=new Blob([content],{type});
+    let url=URL.createObjectURL(blob);
+    let a=document.createElement('a');
+    a.href=url;
+    a.download=name;
+    document.body.appendChild(a);
+    a.click();
+    setTimeout(()=>{
+      document.body.removeChild(a);
+      URL.revokeObjectURL(url);
+    },1200);
+  }catch(e){
+    let dataUrl='data:'+type+';charset=utf-8,'+encodeURIComponent(content);
+    window.open(dataUrl,'_blank');
+  }
+}
+
+function render(){
+  updateHeaderSyncUI();
+  const appEl=$('#app');
+  if(!isAuthenticated()){
+    if(appEl)appEl.innerHTML=loginPage();
+    bindLoginPage();
+    const nav=$('#nav');if(nav)nav.style.display='none';
+    const bottom=document.querySelector('.bottom');if(bottom)bottom.style.display='none';
+    const roleBadge=$('#signedInRole');if(roleBadge)roleBadge.textContent='Login လိုအပ်သည်';
+    const logout=$('#logoutBtn');if(logout)logout.style.display='none';
+    return;
+  }
+  clampSelectedDayToSchedule();
+  const nav=$('#nav');if(nav)nav.style.display='';
+  const bottom=document.querySelector('.bottom');if(bottom)bottom.style.display='';
+  const roleBadge=$('#signedInRole');if(roleBadge)roleBadge.textContent=db.role;
+  const logout=$('#logoutBtn');if(logout)logout.style.display='';
+  let pages={
+    home,
+    '2da':()=>entryPage('2da'),
+    '2db':()=>entryPage('2db'),
+    '3da':()=>entryPage('3da'),
+    '3db':()=>entryPage('3db'),
+    d:()=>summaryPage('2d'),
+    '3d':()=>summaryPage('3d'),
+    '3d_people':threeDPeoplePage,
+    chai:chaiPage,
+    chai_people:chaiPeoplePage,
+    chai_d:chaiDPage,
+    people:peoplePage,
+    daily:dailyPage,
+    sync:syncPage,
+    settings,
+    backup
+  };
+  const pageHtml=(pages[current]||home)();
+  $('#app').innerHTML=current==='home'?pageHtml:(daySelect()+pageHtml);
+
+  document.querySelectorAll('[data-select-day]').forEach(b=>b.onclick=()=>{
+    const day=Number(b.dataset.selectDay);
+    if(!Number.isFinite(day)||!getActiveDaysList().some(x=>x.dayNum===day))return;
+    selectedDay=day;
+    render();
+  });
+
+  document.querySelectorAll('[data-page]').forEach(b=>{
+    b.classList.toggle('active',b.dataset.page===current);
+    b.onclick=()=>{
+      current=b.dataset.page;
+      document.body.classList.remove('sidebar-open');
+      render();
+      let top=$('#nav [data-page="'+current+'"]');
+      if(top)top.scrollIntoView({block:'nearest'});
+    };
+  });
+
+  // Online Sync handlers
+  const scf=$('#syncConfigForm');
+  if(scf)scf.onsubmit=e=>{
+    e.preventDefault();
+    const f=new FormData(scf);
+    db.sync={
+      ...db.sync,
+      autoSync:Boolean(f.get('autoSync')),
+      apiKey:String(f.get('apiKey')||'').trim(),
+      databaseUrl:String(f.get('databaseUrl')||'').trim(),
+      projectId:String(f.get('projectId')||'').trim(),
+      authDomain:String(f.get('authDomain')||'').trim(),
+      appId:String(f.get('appId')||'').trim(),
+      adminEmail:normalizedEmail(f.get('adminEmail')),
+      staffEmail:normalizedEmail(f.get('staffEmail'))
+    };
+    save({skipAutoSync:true});
+    render();
+    alert('Cloud Config သိမ်းပြီးပါပြီ။');
+  };
+
+  const pushBtn=$('#pushSyncBtn');
+  if(pushBtn)pushBtn.onclick=()=>pushToFirebase(false);
+
+  const pullBtn=$('#pullSyncBtn');
+  if(pullBtn)pullBtn.onclick=()=>pullFromFirebase(false);
+
+  let openPickerBtn=$('#openNextDayPickerBtn');
+  let pickerBox=$('#nextDayPickerBox');
+  let cancelPickerBtn=$('#cancelNextDayBtn');
+  let confirmNextBtn=$('#confirmNextDayBtn');
+  let startNewWeekBtn=$('#startNewWeekBtn');
+
+  if(openPickerBtn&&pickerBox){
+    openPickerBtn.onclick=()=>{
+      pickerBox.style.display='block';
+      openPickerBtn.style.display='none';
+    };
+  }
+  if(cancelPickerBtn&&pickerBox&&openPickerBtn){
+    cancelPickerBtn.onclick=()=>{
+      pickerBox.style.display='none';
+      openPickerBtn.style.display='block';
+    };
+  }
+  if(confirmNextBtn){
+    confirmNextBtn.onclick=()=>{
+      if(!isAdmin())return;
+      const inp=$('#newEntryDateInput');
+      const chosenDate=inp?inp.value:'';
+      if(!chosenDate||!/^\d{4}-\d{2}-\d{2}$/.test(chosenDate))return alert('ရက်စွဲကို မှန်ကန်စွာ ရွေးချယ်ပါ။');
+      const w=activeWeek();
+      const existing=w.daysMeta.find(m=>m.date===chosenDate);
+      if(existing){
+        selectedDay=existing.dayNum;
+        render();
+        return;
+      }
+      if(w.daysMeta.length>=5){
+        return alert('တစ်ပတ်လျှင် အလုပ်ဖွင့်ရက် ၅ ရက်အထိသာ ရှိပါသည်။');
+      }
+      const nextNum=w.daysMeta.length?Math.max(...w.daysMeta.map(m=>m.dayNum))+1:1;
+      w.daysMeta.push({dayNum:nextNum,date:chosenDate});
+      selectedDay=nextNum;
+      save();
+      render();
+    };
+  }
+  if(startNewWeekBtn){
+    startNewWeekBtn.onclick=()=>{
+      if(!isAdmin())return;
+      if(!confirm('ယခုအပတ် (Day 1–5) ပြီးဆုံးပြီး အပတ်အသစ် (Day 1) စတင်မလား။ ယခင်အပတ်စာရင်းများ မပျောက်ဘဲ သိမ်းဆည်းထားပါမည်။'))return;
+      const todayKey=dateKey(new Date());
+      const nextNum=db.weeks.length+1;
+      const newW={
+        id:Date.now(),
+        label:`အပတ် ${nextNum}`,
+        createdAt:todayKey,
+        daysMeta:[{dayNum:1,date:todayKey}],
+        days:{},
+        chaiDays:{}
+      };
+      db.weeks.push(newW);
+      db.activeWeekId=newW.id;
+      selectedDay=1;
+      save();
+      render();
+    };
+  }
+
+  let ef=$('#entryForm');
+  if(ef)ef.onsubmit=e=>{
+    e.preventDefault();
+    let f=new FormData(ef),name=normName(f.get('name'));
+    if(!name)return;
+    dayData().entries[current].push({name,sales:n(f.get('sales')),comp:n(f.get('comp'))});
+    save();
+    render();
+  };
+
+  const clearLedgerBtn=$('#clearCurrentLedger');
+  if(clearLedgerBtn)clearLedgerBtn.onclick=()=>{
+    if(!isAdmin())return alert('Admin သာ စာရင်းရှင်းနိုင်ပါသည်။');
+    if(!confirm('ဒီနေ့၏ '+current.toUpperCase()+' စာရင်းကို ရှင်းမလား။'))return;
+    dayData().entries[current]=[];
+    save();
+    render();
+  };
+
+  let cf=$('#chaiForm');
+  if(cf)cf.onsubmit=e=>{
+    e.preventDefault();
+    let f=new FormData(cf),name=normName(f.get('name'));
+    if(!name)return;
+    const targetDay=Number(f.get('chaiDay')||selectedDay);
+    chaiDayData(targetDay).push({name,sales:n(f.get('sales')),comp:n(f.get('comp'))});
+    save();
+    render();
+  };
+
+  let crs=$('#chaiRoundSelect');
+  if(crs)crs.onchange=()=>{db.activeChaiRoundId=Number(crs.value);save();render();};
+
+  let ncr=$('#newChaiRoundBtn');
+  if(ncr)ncr.onclick=()=>{
+    if(!isAdmin())return;
+    const nextNum=db.chaiRounds.length+1;
+    const newRound={
+      id:Date.now(),
+      label:`အကြိမ် ${nextNum} (14-17 ရက်)`,
+      createdAt:new Date().toISOString().slice(0,10),
+      days:{}
+    };
+    db.chaiRounds.push(newRound);
+    db.activeChaiRoundId=newRound.id;
+    save();
+    render();
+  };
+
+  document.querySelectorAll('[data-chai-delete]').forEach(b=>b.onclick=()=>{
+    if(!isAdmin())return;
+    const [dStr,idxStr]=b.dataset.chaiDelete.split(':');
+    if(confirm('ဒီ ချဲကြီးစာရင်းကို ဖျက်မလား။')){
+      chaiDayData(Number(dStr)).splice(Number(idxStr),1);
+      save();
+      render();
+    }
+  });
+
+  document.querySelectorAll('[data-delete]').forEach(b=>b.onclick=()=>{
+    if(!isAdmin())return;
+    let [type,index]=b.dataset.delete.split(':');
+    if(confirm('ဒီစာရင်းကို ဖျက်မလား။')){
+      dayData().entries[type].splice(Number(index),1);
+      save();
+      render();
+    }
+  });
+
+  document.querySelectorAll('[data-opening-person]').forEach(inp=>{
+    const card=inp.closest('[data-person-card]');
+    const key=inp.dataset.openingPerson;
+    const baseNow=n(card&&card.getAttribute('data-base-now'));
+    const totEl=card&&card.querySelector('[id^="tot_"]');
+    const noteEl=card&&card.querySelector('[id^="opnote_"]');
+    const statusArea=card&&card.querySelector('[data-status-area]');
+
+    const updateLiveDisplay=(rawVal)=>{
+      const debt=Math.abs(n(rawVal));
+      const finalAmt=applyPrevDebt(baseNow,debt);
+      if(totEl){
+        totEl.textContent=fmt(finalAmt);
+        totEl.className=finalAmt>=0?'txt-profit':'txt-loss';
+      }
+      if(noteEl){
+        noteEl.textContent=debt>0?`ယခင်အပတ်လက်ကျန်ကြွေး (ရရန်): +${fmt(debt)} · ${formatPrevDebtFormula(baseNow,debt)}`:'';
+      }
+      if(statusArea&&finalAmt>=0){
+        let smap=dayData().personStatus||(dayData().personStatus={});
+        if(smap[key])delete smap[key];
+        statusArea.innerHTML=`<div class="muted" style="margin-top:8px">${finalAmt>0?'အမြတ်ရသူဖြစ်သောကြောင့် ယူ / စိုက် မရွေးရပါ။':'နောက်ဆုံးလက်ကျန် 0 ဖြစ်သောကြောင့် ယူ / စိုက် မရွေးရပါ။'}</div>`;
+      }
+    };
+
+    const persistOpening=()=>{
+      if(!isAdmin())return;
+      const val=Math.max(0,n(inp.value));
+      const d1=dayData(getWeekFirstDayKey(selectedDay));
+      d1.openingByPerson=d1.openingByPerson||{};
+      d1.openingByPerson[key]=val;
+      save();
+      updateLiveDisplay(val);
+    };
+
+    updateLiveDisplay(inp.value);
+    inp.oninput=persistOpening;
+    inp.onchange=persistOpening;
+    inp.onblur=persistOpening;
+  });
+
+  document.querySelectorAll('[data-status]').forEach(b=>{
+    b.onclick=()=>{
+      let [key,status]=b.dataset.status.split(':');
+      let map=dayData().personStatus||(dayData().personStatus={});
+      let row=getPersonLedger(selectedDay).get(key);
+      if(row&&row.total<0){
+        map[key]=map[key]===status?'':status;
+        if(!map[key])delete map[key];
+        save();
+        render();
+      }
+    };
+  });
+
+  document.querySelectorAll('[data-chai-status]').forEach(b=>{
+    b.onclick=()=>{
+      let [key,status]=b.dataset.chaiStatus.split(':');
+      let map=dayData().chaiStatus||(dayData().chaiStatus={});
+      map[key]=map[key]===status?'':status;
+      if(!map[key])delete map[key];
+      save();
+      render();
+    };
+  });
+
+  let rf=$('#ratesForm');
+  if(rf)rf.onsubmit=e=>{
+    e.preventDefault();
+    if(!isAdmin())return;
+    let f=new FormData(rf);
+    Object.keys(db.rates).forEach(k=>db.rates[k]=n(f.get(k)));
+    save();
+    alert('နှုန်းထားများ သိမ်းပြီးပါပြီ။');
+    render();
+  };
+
+  let exJson=$('#exportJson');
+  if(exJson)exJson.onclick=()=>downloadFile(JSON.stringify(db,null,2),'OG_Sarinn_Backup.json','application/json');
+
+  let exCsv=$('#exportCsv');
+  if(exCsv)exCsv.onclick=()=>downloadFile(buildCsvContent(),'OG_Sarinn_Export.csv','text/csv;charset=utf-8;');
+
+  let reJson=$('#restoreJson');
+  if(reJson)reJson.onclick=async()=>{
+    if(!isAdmin())return;
+    let file=$('#restoreFile').files[0];
+    if(!file)return alert('Backup ဖိုင်ရွေးပါ။');
+    try{
+      let obj=JSON.parse(await file.text());
+      if((!obj.days&&!obj.weeks)||!obj.rates)throw Error('invalid');
+      if(confirm('လက်ရှိဒေတာကို Backup ဖိုင်ဖြင့် အစားထိုးမလား။')){
+        let currentRole=db.role;
+        let currentSync=db.sync;
+        db=obj;
+        db.role=currentRole;
+        db.sync={...base.sync,...currentSync,...(obj.sync||{})};
+        db.rates={...base.rates,...db.rates};
+        delete db.rates.plushM;
+        db.closedDates=db.closedDates||{};
+        ensureWeeksInitialized();
+        if(!Array.isArray(db.chaiRounds)||!db.chaiRounds.length){
+          db.chaiRounds=JSON.parse(JSON.stringify(base.chaiRounds));
+        }
+        save({skipAutoSync:true});
+        render();
+        alert('Backup ပြန်သွင်းခြင်း အောင်မြင်ပါသည်။');
+      }
+    }catch(e){
+      alert('JSON ဖိုင် မမှန်ကန်ပါ။');
+    }
+  };
+
+  let resetBtn=$('#resetAll');
+  if(resetBtn)resetBtn.onclick=()=>{
+    if(!isAdmin())return;
+    if(confirm('သတိပြုရန် — စာရင်းအားလုံး အပြီးတိုင် ပျက်သွားပါမည်။ ဆက်လုပ်မည်လား။')){
+      const savedSync={...db.sync,lastSyncAt:'',lastSyncMsg:'Reset လုပ်ပြီးပါပြီ'};
+      db=JSON.parse(JSON.stringify(base));
+      db.sync=savedSync;
+      selectedDay=computeAutoDayFromDevice();
+      save({skipAutoSync:true});
+      render();
+    }
+  };
+}
+
+const logoutBtn=$('#logoutBtn');
+if(logoutBtn)logoutBtn.onclick=()=>{
+  if(!confirm('Logout ထွက်မလား။ ဖုန်းထဲရှိ Offline စာရင်းများ မပျက်ပါ။'))return;
+  clearAuthSession();db.role='Admin / Owner';save({skipAutoSync:true});render();
+};
+
+window.addEventListener('online',()=>{
+  updateHeaderSyncUI();
+  if(current==='sync')render();
+  if(isAuthenticated() && db.sync && db.sync.autoSync && hasFirebaseConfig()){
+    pushToFirebase(true);
+  }
+});
+
+window.addEventListener('offline',()=>{
+  syncState={status:'offline',detail:'အင်တာနက် ပြတ်တောက်သွားပါသည်။'};
+  updateHeaderSyncUI();
+  if(current==='sync')render();
+});
+
+let lastCheckedDateKey=dateKey(new Date());
+
+function syncDeviceDate(forceRender=false){
+  const now=new Date();
+  const currentKey=dateKey(now);
+  const dateEl=$('#liveMyanmarDate');
+  const formatted=formatMyanmarDate(now);
+  if(dateEl && dateEl.textContent!==formatted){
+    dateEl.textContent=formatted;
+  }
+  updateHeaderSyncUI();
+  if(currentKey!==lastCheckedDateKey || forceRender){
+    const changedDay=currentKey!==lastCheckedDateKey;
+    lastCheckedDateKey=currentKey;
+    if(changedDay){
+      selectedDay=computeAutoDayFromDevice();
+      render();
+    }
+  }
+}
+
+document.addEventListener('visibilitychange',()=>{
+  if(!document.hidden)syncDeviceDate(true);
+});
+window.addEventListener('focus',()=>syncDeviceDate(true));
+window.addEventListener('pageshow',()=>syncDeviceDate(true));
+
+setInterval(()=>syncDeviceDate(false),15000);
+
+const menuToggle=document.getElementById('menuToggle');
+const menuBackdrop=document.getElementById('menuBackdrop');
+if(menuToggle)menuToggle.addEventListener('click',()=>{
+  if(window.matchMedia('(max-width: 900px)').matches){
+    document.body.classList.toggle('sidebar-open');
+  }else{
+    document.body.classList.toggle('sidebar-collapsed');
+  }
+});
+if(menuBackdrop)menuBackdrop.addEventListener('click',()=>document.body.classList.remove('sidebar-open'));
+render();
+// Persist the corrected Firebase project config locally for the next launch.
+save({skipAutoSync:true});
+syncDeviceDate(true);
+})();<script>
+(function(){
+  if (window.OGThermalUI) {
+    window.ogPrint80mm = function(text){
+      try { return window.OGThermalUI.printText(String(text || '')); }
+      catch(e){ return 'ERR:' + e.message; }
+    };
+  }
+})();
+</script>
+</body>
+</html>
